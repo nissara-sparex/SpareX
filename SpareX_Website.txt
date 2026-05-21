@@ -1,0 +1,1820 @@
+import React, { useState, useEffect, createContext, useContext } from 'react';
+import { 
+  Zap, 
+  Activity, 
+  Factory, 
+  Cpu, 
+  ChevronRight, 
+  BarChart2, 
+  ShieldCheck, 
+  Globe, 
+  Menu,
+  X,
+  Sun,
+  Moon,
+  ChevronDown,
+  Mail,
+  Phone,
+  User,
+  Headset,
+  ArrowRight,
+  ArrowLeft,
+  BookOpen,
+  TrendingUp,
+  Settings2,
+  Database,
+  Car,
+  Coffee,
+  Package,
+  Plug,
+  Droplets,
+  Wrench,
+  BellRing,
+  Leaf,
+  Layers,
+  Bot,
+  Paperclip,
+  Send,
+  Minus,
+  Maximize2,
+  Facebook,
+  Linkedin,
+  CheckCircle2
+} from 'lucide-react';
+
+// --- Translations Dictionary ---
+const translations = {
+  th: {
+    nav_solutions: "โซลูชัน",
+    nav_platform: "แพลตฟอร์ม",
+    nav_industry: "อุตสาหกรรม",
+    nav_insight: "อินไซต์",
+    nav_about: "เกี่ยวกับเรา",
+    nav_login: "เข้าสู่ระบบ",
+    nav_demo: "ขอรับเดโม่",
+    
+    // Dropdowns
+    sol_item_1: "Smart Factory Platform",
+    sol_item_2: "Automation Control & System Integration",
+    sol_item_3: "Industrial Components",
+    
+    plat_item_1: "Executive Intelligence",
+    plat_item_2: "Energy Intelligence",
+    plat_item_3: "Production Intelligence",
+    plat_item_4: "Smart Maintenance",
+    plat_item_5: "Alarm & Event Intelligence",
+    plat_item_6: "ESG & Carbon Intelligence",
+    plat_item_7: "Digital Twin",
+    plat_item_8: "AI Copilot",
+
+    ind_item_1: "ยานยนต์และชิ้นส่วน",
+    ind_item_2: "อิเล็กทรอนิกส์",
+    ind_item_3: "อาหารและเครื่องดื่ม",
+    ind_item_4: "บรรจุภัณฑ์และพลาสติก",
+    ind_item_5: "ปิโตรเคมีและเคมีภัณฑ์",
+
+    // Industry Section
+    ind_sec_label: "Industries",
+    ind_sec_title: "โซลูชันที่ปรับแต่งให้เข้ากับทุกอุตสาหกรรม",
+    ind_sec_desc: "ไม่ว่าโรงงานของคุณจะอยู่ในกลุ่มอุตสาหกรรมใด แพลตฟอร์ม SpareX ถูกออกแบบมาให้ยืดหยุ่นและตอบโจทย์ความท้าทายเฉพาะด้านได้อย่างตรงจุด",
+    ind_1_title: "ยานยนต์และชิ้นส่วน (Automotive)",
+    ind_1_desc: "ลดปัญหาการหยุดชะงัก (Downtime) ที่มีมูลค่าความเสียหายสูง ด้วย OEE Dashboard ที่ติดตาม Cycle Time อย่างแม่นยำ พร้อม AI Analytics ควบคุมคุณภาพชิ้นส่วนสู่ระดับ Zero-Defect",
+    ind_2_title: "อิเล็กทรอนิกส์ (Electronics)",
+    ind_2_desc: "จัดการการใช้พลังงานในห้องคลีนรูม (Cleanroom) ให้เกิดประสิทธิภาพสูงสุด และใช้แพลตฟอร์ม Smart Factory เพื่อการสอบกลับชิ้นส่วน (Traceability) ในทุกขั้นตอนการประกอบ",
+    ind_3_title: "อาหารและเครื่องดื่ม (F&B)",
+    ind_3_desc: "ควบคุมอุณหภูมิและพารามิเตอร์การผลิตแบบอัตโนมัติ เพื่อรักษามาตรฐานความสะอาด (Hygiene) ป้องกันการสูญเสียสินค้าตกเกรด และเพิ่มประสิทธิภาพ OEE ของสายการบรรจุ",
+    ind_4_title: "บรรจุภัณฑ์และพลาสติก (Packaging)",
+    ind_4_desc: "ตรวจจับความผิดปกติของอุณหภูมิเครื่องฉีดพลาสติกด้วย Predictive Maintenance พร้อมคำนวณต้นทุนพลังงานต่อชิ้น (Energy Cost per Unit) เพื่อการตั้งราคาที่แม่นยำ",
+    ind_5_title: "ปิโตรเคมี (Petrochemical)",
+    ind_5_desc: "มอนิเตอร์กระบวนการผลิตที่มีความเสี่ยงสูงแบบเรียลไทม์ พร้อมระบบแจ้งเตือนฉุกเฉินอัจฉริยะ ป้องกันเหตุขัดข้องและลดการสูญเสียในระบบ",
+
+    // Industry Details (TH)
+    ind_1_pain: "ปัญหาคอขวดในสายการประกอบชิ้นส่วน และการหยุดชะงัก (Unplanned Downtime) ที่มีต้นทุนมหาศาลต่อนาที รวมถึงการควบคุมคุณภาพให้ได้ระดับ Zero-Defect",
+    ind_1_sol: "ใช้ Production Intelligence เจาะลึกการติดตาม Cycle Time และ OEE แบบเรียลไทม์ ผสานกับ Smart Maintenance ที่ประเมินสุขภาพของหุ่นยนต์แขนกลและเครื่องจักรหลัก เพื่อแจ้งเตือนก่อนเกิดความเสียหาย",
+    ind_1_res: "ลด Downtime ที่ไม่ได้วางแผนไว้มากกว่า 40% และเพิ่มกำลังการผลิตโดยรวม (Throughput) ได้ถึง 15-20% โดยที่คุณภาพยังคงที่",
+
+    ind_2_pain: "การควบคุมสภาพแวดล้อม (อุณหภูมิ/ความชื้น) ในห้อง Cleanroom ที่กินพลังงานสูงมาก และความจำเป็นในการสอบกลับ (Traceability) ชิ้นส่วนไมโครอิเล็กทรอนิกส์ทุกชิ้น",
+    ind_2_sol: "ติดตั้ง Energy Intelligence ควบคู่กับ IoT Sensors ทั่วทั้งห้อง Cleanroom เพื่อปรับโหมดการใช้พลังงานอัตโนมัติ พร้อมใช้งาน Digital Twin จำลองกระบวนการทำงานเพื่อลดข้อผิดพลาด",
+    ind_2_res: "ลดค่าไฟฟ้าและพลังงานส่วนเกินลง 15-25% พร้อมเพิ่มความสามารถในการตรวจสอบย้อนกลับ (Traceability) ได้ 100% ครบทุกขั้นตอน",
+
+    ind_3_pain: "ข้อกำหนดด้านสุขอนามัยที่เข้มงวด การรักษาอุณหภูมิที่เสถียรเพื่อป้องกันวัตถุดิบเน่าเสีย และปัญหาการสูญเปล่าในสายการบรรจุขวด/แพ็กเกจ",
+    ind_3_sol: "ระบบแจ้งเตือน Alarm & Event Intelligence ตรวจจับอุณหภูมิและความชื้นที่ผิดเพี้ยนไปจากมาตรฐานทันที พร้อมระบบ OEE ติดตามความเร็วสายพานเพื่อแก้ปัญหาขวดติดขัด",
+    ind_3_res: "ลดปริมาณของเสีย (Waste/Scrap) ในกระบวนการผลิตอาหารได้ถึง 30% และยกระดับมาตรฐานความปลอดภัยอาหารให้สอดคล้องกับ อย. และ GMP",
+
+    ind_4_pain: "การควบคุมอุณหภูมิหัวฉีดพลาสติก (Injection Molding) ให้คงที่ และความสามารถในการคำนวณต้นทุนพลังงานที่แท้จริงต่อชิ้นงานเพื่อตั้งราคาขายให้แข่งขันได้",
+    ind_4_sol: "ผสาน Energy Intelligence เพื่อดึงข้อมูลการกินไฟของเครื่องฉีดพลาสติกแต่ละตัว นำมาคำนวณ 'ต้นทุนพลังงานต่อชิ้น (Energy Cost per Unit)' แบบอัตโนมัติ และใช้ AI ช่วยปรับพารามิเตอร์การฉีด",
+    ind_4_res: "เข้าใจต้นทุนแฝงที่แท้จริง (Hidden Costs) เพิ่มผลกำไรต่อหน่วย (Margin) และยืดอายุการใช้งานแม่พิมพ์พลาสติกได้นานขึ้น 20%",
+
+    ind_5_pain: "ความเสี่ยงสูงจากการเกิดอุบัติเหตุ ก๊าซรั่วไหล หรือเครื่องจักรวิกฤตหยุดทำงาน รวมถึงแรงกดดันด้านกฎหมายสิ่งแวดล้อมและการปล่อยคาร์บอน (ESG/Net Zero)",
+    ind_5_sol: "ทำงานผ่าน Dashboard ระดับ Executive Intelligence เพื่อมอนิเตอร์ความปลอดภัยของระบบวาล์วและปั๊มทั้งหมด พร้อมโมดูล ESG & Carbon ช่วยคำนวณอัตราการปล่อยก๊าซแบบ Real-time",
+    ind_5_res: "ยกระดับความปลอดภัย (Safety Level) สู่มาตรฐานสูงสุด ลดความเสี่ยงเหตุวิกฤต และจัดทำรายงาน ESG เพื่อตอบรับมาตรฐานโลก (เช่น CBAM) ได้ในคลิกเดียว",
+
+    hero_badge: "SpareX Platform 2.0 พร้อมให้บริการแล้ว",
+    hero_title1: "ยกระดับโรงงานของคุณ",
+    hero_title2: "สู่อุตสาหกรรมอัจฉริยะ",
+    hero_desc: "แพลตฟอร์ม SaaS ระดับองค์กรที่เชื่อมต่อ วิเคราะห์ และควบคุมทุกกระบวนการผลิต เพิ่มประสิทธิภาพสูงสุด ลดความสูญเปล่า และสั่งการได้แบบเรียลไทม์",
+    hero_btn_start: "ขอรับเดโม่",
+    hero_btn_sales: "ติดต่อทีมขาย",
+    brands_title: "เชื่อมต่อได้อย่างไร้รอยต่อกับอุปกรณ์อุตสาหกรรมชั้นนำระดับโลก",
+    sol_label: "Enterprise Solutions",
+    sol_title: "โซลูชันเพื่อการจัดการโรงงานแบบครบวงจร",
+    sol_desc: "ขับเคลื่อนสายการผลิตของคุณด้วยข้อมูลเชิงลึกและการควบคุมที่เหนือกว่า ออกแบบมาเพื่ออุตสาหกรรมยุคใหม่ที่ต้องการความคล่องตัวและแม่นยำสูง",
+    
+    // Solution 1: Smart Factory Platform
+    sol_1_title: "Smart Factory Platform",
+    sol_1_desc: "ศูนย์กลางข้อมูลการผลิตบนคลาวด์ เชื่อมโยงทุกแผนก บริหารจัดการทรัพยากรและคำสั่งซื้อได้อย่างไร้รอยต่อ",
+    sol_1_f1: "Executive Intelligence",
+    sol_1_f2: "Energy Intelligence",
+    sol_1_f3: "Production Intelligence",
+    sol_1_f4: "Smart Maintenance",
+    sol_1_f5: "Alarm & Event Intelligence",
+    sol_1_f6: "ESG & Carbon Intelligence",
+    sol_1_f7: "Digital Twin",
+    sol_1_f8: "AI Copilot",
+    sol_1_obj: "รวมศูนย์ข้อมูลการผลิตทั้งหมดไว้ในแพลตฟอร์มเดียว สู่การเป็นโรงงานดิจิทัลไร้กระดาษ (Paperless Factory)",
+    sol_1_do: "สร้างระบบ Cloud-based Hub ที่เชื่อมโยงข้อมูลจากเครื่องจักร ระบบ ERP แผนกผลิต และคลังสินค้าเข้าด้วยกัน และรองรับเทคโนโลยี Digital Twin",
+    sol_1_help: "ทำลายไซโลของข้อมูล (Data Silos) ทำให้พนักงานทุกระดับตั้งแต่โอเปอเรเตอร์ไปจนถึงผู้บริหาร ทำงานบนฐานข้อมูลเดียวกันที่แม่นยำและเรียลไทม์",
+    sol_1_impact: "การดำเนินงานโปร่งใส 100% ตัดปัญหาความคลาดเคลื่อนจากการบันทึกด้วยคน และสร้างรากฐานที่พร้อมรองรับการขยายธุรกิจในอนาคต",
+    
+    // Detailed Modules for Smart Factory Platform (TH)
+    mod_1_detail: "แดชบอร์ดอัจฉริยะสำหรับผู้บริหาร (C-Level) รวบรวมและประมวลผลข้อมูลจากทุกแผนกทั่วทั้งโรงงานมาแสดงผลในหน้าจอเดียวแบบ Real-time ช่วยให้เห็นภาพรวมของประสิทธิภาพการผลิต (OEE), ต้นทุนพลังงาน, และสถานะเครื่องจักรหลัก สนับสนุนการตัดสินใจเชิงกลยุทธ์ได้อย่างรวดเร็วและแม่นยำบนพื้นฐานของข้อมูลจริง",
+    mod_2_detail: "ระบบบริหารจัดการพลังงานอัจฉริยะที่ลงลึกถึงระดับเครื่องจักร (Machine-level Monitoring) ตรวจจับและวิเคราะห์แพทเทิร์นการใช้พลังงานด้วย AI เพื่อค้นหาจุดที่เกิดการสูญเปล่า (Energy Waste) แจ้งเตือนเมื่อมีการใช้ไฟฟ้าผิดปกติ พร้อมจัดทำรายงานต้นทุนพลังงานต่อหน่วยการผลิตอัตโนมัติ",
+    mod_3_detail: "เจาะลึกทุกกระบวนการผลิตด้วยระบบติดตามประสิทธิภาพเครื่องจักร (OEE) แบบเรียลไทม์ วิเคราะห์ปัจจัยที่ทำให้สูญเสียประสิทธิภาพ ทั้งเรื่องเวลาที่หยุดเดินเครื่อง ความเร็วที่ลดลง และของเสีย พร้อมระบบแสดงสาเหตุของปัญหา (Root Cause) เพื่อให้ทีมวิศวกรเข้าแก้ไขคอขวดได้ทันที",
+    mod_4_detail: "เปลี่ยนการซ่อมบำรุงแบบเดิมๆ สู่การคาดการณ์ล่วงหน้า (Predictive Maintenance) โดยใช้ AI วิเคราะห์ข้อมูลจากเซ็นเซอร์เพื่อประเมินสุขภาพของเครื่องจักร ระบบจะแจ้งเตือนล่วงหน้าให้ทีมงานเตรียมอะไหล่และวางแผนซ่อมบำรุง ช่วยลด Unplanned Downtime ได้อย่างเห็นผล",
+    mod_5_detail: "ศูนย์กลางรับแจ้งเตือนความผิดปกติ (Alarms) จากทุกระบบในโรงงาน โดย AI จะช่วยคัดกรองและจัดลำดับความสำคัญ (Prioritization) ของเหตุการณ์ เพื่อลดปัญหา Alarm Fatigue ระบบจะส่งข้อความแจ้งเตือนไปยังผู้รับผิดชอบผ่านมือถือหรืออีเมลทันที พร้อมแนบข้อมูลเบื้องต้นเพื่อประกอบการแก้ไข",
+    mod_6_detail: "ตอบโจทย์เทรนด์ความยั่งยืนด้วยระบบคำนวณคาร์บอนฟุตพริ้นท์ (Scope 1, 2) อัตโนมัติจากการใช้พลังงานจริงของโรงงาน ระบบสามารถสร้างรายงาน ESG ตามมาตรฐานสากลได้อย่างรวดเร็ว ช่วยเพิ่มขีดความสามารถในการแข่งขันและรักษาฐานลูกค้าใน Supply Chain โลก",
+    mod_7_detail: "เทคโนโลยีสร้างฝาแฝดดิจิทัลที่จำลองสภาพแวดล้อมและสถานะการทำงานของสายการผลิตจริงมาไว้บนโลกเสมือน ช่วยให้วิศวกรสามารถทดสอบปรับเปลี่ยนพารามิเตอร์ หรือวางแผนจำลองสถานการณ์ต่างๆ (What-if Analysis) ได้โดยไม่ต้องเสี่ยงปรับของจริง ลดความผิดพลาดและประหยัดเวลา",
+    mod_8_detail: "ผู้ช่วยอัจฉริยะส่วนตัวที่ขับเคลื่อนด้วย Generative AI ทำหน้าที่วิเคราะห์ข้อมูลมหาศาลและสรุปเป็นคำแนะนำ ผู้ใช้งานสามารถตั้งคำถามเช่น 'ทำไมยอดผลิตเมื่อวานถึงลดลง?' AI จะดึงข้อมูล OEE ประวัติการซ่อมบำรุง มาวิเคราะห์และให้คำตอบพร้อมเสนอแนวทางแก้ไขทันที",
+
+    // Solution 2: Automation Control & System Integration
+    sol_2_title: "Automation Control & System Integration",
+    sol_2_desc: "บูรณาการระบบควบคุมอัตโนมัติ สั่งการและปรับเปลี่ยนพารามิเตอร์เครื่องจักรได้จากระยะไกลอย่างสมบูรณ์แบบ",
+    sol_2_f1: "เชื่อมต่อระบบ PLC & SCADA",
+    sol_2_f2: "ตั้งค่าพารามิเตอร์จากระยะไกล",
+    sol_2_f3: "สร้างเงื่อนไขการทำงานอัตโนมัติ",
+    sol_2_obj: "ยกระดับระบบควบคุมแบบแมนนวลสู่ระบบอัตโนมัติที่ทำงานประสานกันอย่างสมบูรณ์แบบ",
+    sol_2_do: "บูรณาการ (System Integration) ระบบ PLC, SCADA, และหุ่นยนต์อุตสาหกรรม ให้สามารถทำงานร่วมกันและสั่งการพารามิเตอร์ได้จากระยะไกล",
+    sol_2_help: "ช่วยลดการพึ่งพาแรงงานคนในจุดที่มีความเสี่ยงหรือต้องการความแม่นยำสูง และสามารถสร้างเงื่อนไขการทำงานแบบอัตโนมัติ (Automated Workflows)",
+    sol_2_impact: "เพิ่มความปลอดภัยในการทำงาน ลดความผิดพลาดจากคน (Human Error) ได้มากกว่า 90% และรักษาระดับคุณภาพสินค้าให้คงที่ในทุกการผลิต",
+    
+    // Solution 3: Industrial Components
+    sol_3_title: "Industrial Components",
+    sol_3_desc: "จัดจำหน่ายและให้คำปรึกษาด้านอะไหล่อุตสาหกรรมคุณภาพสูง พร้อมบริการเทียบสเปกเพื่อให้เหมาะสมกับระบบ",
+    sol_3_f1: "จัดหาและเทียบสเปกอะไหล่อุตสาหกรรม",
+    sol_3_f2: "ให้คำปรึกษาด้านวิศวกรรมและการติดตั้ง",
+    sol_3_f3: "การบริหารคลังอะไหล่ (Spare Parts Management)",
+    sol_3_obj: "ตอบสนองความต้องการด้านชิ้นส่วนอะไหล่ที่แม่นยำและรวดเร็ว เพื่อรักษาความต่อเนื่องของการผลิต",
+    sol_3_do: "จัดหาอะไหล่จากแบรนด์ชั้นนำ พร้อมทีมวิศวกรผู้เชี่ยวชาญช่วยแนะนำชิ้นส่วนที่เหมาะสมที่สุดสำหรับเครื่องจักรและกระบวนการผลิตของคุณ",
+    sol_3_help: "หมดปัญหาการสั่งซื้ออะไหล่ผิดสเปก หรือใช้เวลาค้นหานาน ช่วยให้ฝ่ายซ่อมบำรุงทำงานได้รวดเร็วและมีประสิทธิภาพมากขึ้น",
+    sol_3_impact: "ลดระยะเวลาหยุดเครื่องจักร (Mean Time to Repair) ลงอย่างมีนัยสำคัญ และช่วยควบคุมงบประมาณค่าซ่อมบำรุงได้อย่างคุ้มค่า",
+
+    arch_label: "Seamless Integration",
+    arch_title: "เชื่อมต่ออุปกรณ์ IIoT ได้อย่างไร้ขีดจำกัด",
+    arch_desc: "SpareX ถูกออกแบบสถาปัตยกรรมมาให้รองรับการเชื่อมต่อกับเซ็นเซอร์, PLC และเครื่องจักรหลากหลายแบรนด์ ประมวลผลข้อมูลมหาศาลด้วย Edge Computing และแสดงผลบน Cloud Dashboard ที่ปลอดภัยระดับมาตรฐานสากล",
+    arch_f1_title: "Real-time Data Processing",
+    arch_f1_desc: "อัปเดตสถานะโรงงานในระดับมิลลิวินาที ไม่พลาดทุกเหตุการณ์สำคัญ",
+    arch_f2_title: "Bank-grade Security",
+    arch_f2_desc: "ระบบรักษาความปลอดภัยของข้อมูลแบบ End-to-end Encryption",
+    arch_f3_title: "Access Anywhere",
+    arch_f3_desc: "บริหารจัดการโรงงานได้จากทุกมุมโลก ผ่านเว็บบราว์เซอร์และมือถือ",
+    
+    // About Story
+    about_story_label: "Our Story",
+    about_story_title: "ประวัติและการพัฒนาโซลูชัน",
+    about_story_p1: "SpareX เริ่มต้นจากธุรกิจจัดจำหน่ายอะไหล่อุตสาหกรรม ก่อนขยายบริการสู่การให้คำปรึกษาด้าน Automation & Control System จากประสบการณ์ลงพื้นที่จริง เราพบว่าลูกค้าส่วนใหญ่มักไม่ทราบว่าควรซ่อมบำรุงเครื่องจักรใดก่อน เนื่องจากขาดข้อมูลอ้างอิงที่แท้จริง",
+    about_story_p2: "เราจึงนำ 'ข้อมูลการใช้พลังงาน' มาเป็นตัวชี้วัดผ่านโซลูชัน Energy Monitoring แต่พบว่าแพลตฟอร์มในตลาดมีข้อจำกัดด้านการขยายตัวและมีต้นทุนสูงขึ้นตามจำนวนจุดวัด (Tag) ทำให้ลูกค้าขาดความยืดหยุ่นในระยะยาว",
+    about_story_p3: "จาก Pain Point นั้น เราจึงพัฒนาแพลตฟอร์มของเราเองในชื่อ <b>SpareX Energy Intelligence Dashboard</b> ที่ลูกค้าลงทุนเพียงครั้งเดียว แต่สามารถขยายระบบเพิ่มจุดวัดได้อย่างไร้ขีดจำกัด",
+    core_val_1: "Scalable", core_val_1_desc: "ลงทุนครั้งเดียว ขยายจุดวัดได้ไม่จำกัด",
+    core_val_2: "Flexible", core_val_2_desc: "ยืดหยุ่น ปรับแต่งได้ตามที่โรงงานต้องการ",
+    core_val_3: "Data-Driven", core_val_3_desc: "ตัดสินใจแม่นยำบนฐานข้อมูลจริง ไม่ใช่ความรู้สึก",
+
+    about_label: "Contact Us",
+    about_title: "ทีมงานและผู้เชี่ยวชาญของเรา",
+    about_desc: "พร้อมให้คำปรึกษาและสนับสนุนธุรกิจของคุณ เพื่อก้าวสู่การเป็น Smart Factory อย่างเต็มรูปแบบ",
+
+    cta_title: "พร้อมที่จะเปลี่ยนผ่านโรงงานของคุณแล้วหรือยัง?",
+    cta_desc: "เริ่มต้นใช้งาน SpareX วันนี้ สัมผัสประสบการณ์การบริหารจัดการโรงงานที่เหนือระดับ ลดต้นทุนแฝง และเพิ่มผลกำไรให้กับธุรกิจของคุณ",
+    cta_btn1: "ติดต่อผู้เชี่ยวชาญของเรา",
+    cta_btn2: "ดูวิดีโอสาธิตการใช้งาน",
+    ft_desc: "ผู้นำด้านแพลตฟอร์ม Smart Factory บริหารจัดการและยกระดับประสิทธิภาพโรงงานอุตสาหกรรมในยุคดิจิทัล 4.0",
+    ft_sol: "โซลูชัน",
+    ft_company: "บริษัท",
+    ft_about: "เกี่ยวกับเรา",
+    ft_customers: "ลูกค้าของเรา",
+    ft_careers: "ร่วมงานกับเรา",
+    ft_contact: "ติดต่อเรา",
+    ft_follow: "ติดตามเรา",
+    ft_rights: "© 2026 SpareX Company Limited. สงวนลิขสิทธิ์.",
+    
+    // Insight Articles TH
+    insight_label: "Industry Insights",
+    insight_title: "บทความและแนวโน้มอุตสาหกรรม",
+    insight_desc: "อัปเดตเทรนด์ล่าสุดเกี่ยวกับ Smart Factory, AI, การจัดการพลังงาน และสิ่งแวดล้อมโลก",
+    
+    art_cat_1: "Smart Factory", 
+    art_title_1: "5 ขั้นตอนในการเปลี่ยนโรงงานเก่าให้เป็น Smart Factory",
+    art_content_1: "การทรานส์ฟอร์มโรงงานไม่ได้หมายถึงการต้องรื้อเครื่องจักรใหม่ทั้งหมด แต่คือการดึง 'ข้อมูล' จากเครื่องจักรเดิมมาใช้ให้เกิดประโยชน์สูงสุด\n\nเริ่มต้นจากการติดตั้งเซ็นเซอร์ IoT เพื่อเก็บข้อมูลพื้นฐาน เช่น อุณหภูมิหรือสถานะการทำงาน จากนั้นเชื่อมต่อเข้าสู่ระบบส่วนกลาง (Cloud/Edge) เพื่อให้ผู้บริหารมองเห็นภาพรวม แพลตฟอร์มของ SpareX ช่วยให้โรงงานค่อยๆ สเกลระบบได้ตามงบประมาณ โดยไม่ต้องลงทุนระบบใหญ่ในคราวเดียว",
+    
+    art_cat_2: "Predictive Maintenance", 
+    art_title_2: "ทำไม Preventive Maintenance ถึงไม่พออีกต่อไป?",
+    art_content_2: "หลายโรงงานยังคงยึดติดกับการซ่อมบำรุงตามรอบเวลา (Preventive) ซึ่งมักนำไปสู่การเปลี่ยนอะไหล่ที่ยังใช้งานได้ (เสียต้นทุน) หรือบางครั้งเครื่องจักรก็พังก่อนถึงรอบซ่อม (เสียโอกาส)\n\nเทคโนโลยี AI เข้ามาเปลี่ยนเกมด้วย 'Predictive Maintenance' ที่ใช้ Machine Learning วิเคราะห์การสั่นสะเทือนและกระแสไฟฟ้า เพื่อทำนายล่วงหน้าว่าชิ้นส่วนใดกำลังจะเสีย ทำให้วิศวกรสามารถเข้าซ่อมได้อย่างแม่นยำ ลด Downtime ได้มากกว่า 50%",
+    
+    art_cat_3: "OEE", 
+    art_title_3: "เจาะลึก 3 ปัจจัยหลักที่ทำให้ค่า OEE ของโรงงานตกต่ำ",
+    art_content_3: "ค่า OEE (Overall Equipment Effectiveness) ที่ต่ำมักเกิดจาก 3 ตัวแปร: Availability (เครื่องหยุดบ่อย), Performance (เครื่องเดินช้ากว่าสเปก), และ Quality (ของเสียเยอะ)\n\nการใช้จดด้วยกระดาษทำให้เราไม่เคยรู้สาเหตุที่แท้จริง (Root Cause) การเปลี่ยนมาใช้ OEE Dashboard จะช่วยบันทึก Micro-stops ที่กินเวลาแค่ไม่กี่วินาที แต่รวมกันเป็นชั่วโมงต่อเดือน ทำให้ทีมงานแก้ปัญหาคอขวดได้อย่างตรงจุด และเพิ่มกำลังการผลิตได้ทันที",
+    
+    art_cat_4: "Energy & ESG", 
+    art_title_4: "รับมือกับมาตรการ CBAM ด้วยระบบ Energy Intelligence",
+    art_content_4: "มาตรการปรับคาร์บอนก่อนข้ามพรมแดน (CBAM) ของสหภาพยุโรป กำลังบีบให้โรงงานไทยต้องสำแดงค่าคาร์บอนฟุตพริ้นท์ หากไม่มีข้อมูลที่แม่นยำ อาจต้องเสียภาษีในอัตราที่สูงและสูญเสียความสามารถในการแข่งขัน\n\nการมีระบบ Energy Intelligence ช่วยให้โรงงานสามารถคำนวณการปล่อยก๊าซเรือนกระจกจากการใช้ไฟฟ้า (Scope 2) ได้แบบเรียลไทม์ พร้อมจัดทำรายงาน ESG เพื่อส่งให้คู่ค้าระดับโลกได้อย่างโปร่งใสและน่าเชื่อถือ",
+    
+    art_cat_5: "Digital Twin", 
+    art_title_5: "Digital Twin: ลดความเสี่ยงก่อนลงทุนสร้างสายการผลิตจริง",
+    art_content_5: "การปรับปรุง Layout โรงงานหรือการสร้างสายการผลิตใหม่มีความเสี่ยงและใช้ต้นทุนมหาศาล หากคำนวณ Cycle Time ผิดพลาดอาจเกิดคอขวดที่แก้ได้ยากในภายหลัง\n\nDigital Twin หรือ 'ฝาแฝดดิจิทัล' ช่วยให้วิศวกรจำลองการทำงานของหุ่นยนต์และเครื่องจักรในโลกเสมือนจริง สามารถทดสอบปรับเพิ่มความเร็ว (What-if Scenario) หรือเปลี่ยนตำแหน่งสายพานเพื่อหาจุดที่ทำงานได้สมบูรณ์แบบที่สุดก่อนลงมือสร้างจริง",
+    
+    art_cat_6: "System Integration", 
+    art_title_6: "ทำลายกำแพงข้อมูล (Data Silos) สู่การทำงานที่เป็นหนึ่งเดียว",
+    art_content_6: "ปัญหาใหญ่ของโรงงานเก่าคือการมีเครื่องจักรหลายยี่ห้อ (PLC ต่างค่าย) ที่คุยกันไม่รู้เรื่อง ทำให้แผนกผลิต แผนกซ่อมบำรุง และคลังสินค้า ทำงานแยกส่วนกัน\n\nบริการ System Integration ของ SpareX ทำหน้าที่เป็นตัวกลางเชื่อมต่อโปรโตคอลที่แตกต่างกันให้เป็นภาษาเดียว ดึงข้อมูลจากระดับ OT (Operation Technology) ขึ้นสู่ระบบ IT (Information Technology) เช่น ERP เพื่อให้ทุกแผนกทำงานบนความจริงชุดเดียวกัน (Single Source of Truth)",
+  },
+  en: {
+    nav_solutions: "Solutions",
+    nav_platform: "Platform",
+    nav_industry: "Industries",
+    nav_insight: "Insight",
+    nav_about: "About Us",
+    nav_login: "Login",
+    nav_demo: "Request Demo",
+
+    // Dropdowns
+    sol_item_1: "Smart Factory Platform",
+    sol_item_2: "Automation Control & System Integration",
+    sol_item_3: "Industrial Components",
+    
+    plat_item_1: "Executive Intelligence",
+    plat_item_2: "Energy Intelligence",
+    plat_item_3: "Production Intelligence",
+    plat_item_4: "Smart Maintenance",
+    plat_item_5: "Alarm & Event Intelligence",
+    plat_item_6: "ESG & Carbon Intelligence",
+    plat_item_7: "Digital Twin",
+    plat_item_8: "AI Copilot",
+
+    ind_item_1: "Automotive & Parts",
+    ind_item_2: "Electronics",
+    ind_item_3: "Food & Beverage",
+    ind_item_4: "Packaging & Plastics",
+    ind_item_5: "Petrochemicals",
+
+    // Industry Section EN
+    ind_sec_label: "Industries",
+    ind_sec_title: "Tailored Solutions for Every Industry",
+    ind_sec_desc: "No matter your industry, the SpareX platform is designed to be flexible and specifically address your unique manufacturing challenges.",
+    ind_1_title: "Automotive & Parts",
+    ind_1_desc: "Mitigate high-cost downtime with OEE Dashboards tracking precise Cycle Times, utilizing AI Analytics to achieve Zero-Defect quality control.",
+    ind_2_title: "Electronics",
+    ind_2_desc: "Optimize high energy consumption in cleanrooms and leverage the Smart Factory platform for end-to-end component traceability.",
+    ind_3_title: "Food & Beverage",
+    ind_3_desc: "Automate temperature and production parameters to maintain strict hygiene standards, prevent spoilage, and boost packaging line OEE.",
+    ind_4_title: "Packaging & Plastics",
+    ind_4_desc: "Detect injection molding temperature anomalies via Predictive Maintenance and accurately calculate energy cost per unit produced.",
+    ind_5_title: "Petrochemicals",
+    ind_5_desc: "Monitor high-risk processes in real-time with smart alarm intelligence, preventing critical failures and reducing systemic losses.",
+
+    // Industry Details (EN)
+    ind_1_pain: "Assembly line bottlenecks and highly expensive unplanned downtime per minute, along with the pressure to maintain Zero-Defect quality standards.",
+    ind_1_sol: "Deploy Production Intelligence for deep dive real-time OEE and Cycle Time tracking, coupled with Smart Maintenance to predict robotic arm and main machine failures.",
+    ind_1_res: "Reduced unplanned downtime by over 40% and increased overall production throughput by 15-20% while maintaining strict quality.",
+
+    ind_2_pain: "Massive energy consumption required to control Cleanroom environments (temp/humidity) and the necessity for 100% micro-component traceability.",
+    ind_2_sol: "Install Energy Intelligence with IoT sensors across the Cleanroom to automate energy-saving modes, while utilizing Digital Twin technology to minimize assembly errors.",
+    ind_2_res: "Slashed excess electricity and energy costs by 15-25% while achieving 100% end-to-end traceability for every manufactured batch.",
+
+    ind_3_pain: "Strict hygiene compliance, the need for stable temperature control to prevent raw material spoilage, and frequent inefficiencies in bottling/packaging lines.",
+    ind_3_sol: "Leverage Alarm & Event Intelligence to instantly detect standard-deviating temperatures, combined with an OEE system to track conveyor speeds and resolve jamming issues.",
+    ind_3_res: "Reduced production waste and spoilage by up to 30%, elevating food safety standards to effortlessly meet FDA and GMP requirements.",
+
+    ind_4_pain: "Inconsistent temperature control in Injection Molding machines and the difficulty of calculating exact energy costs per unit to remain price-competitive.",
+    ind_4_sol: "Integrate Energy Intelligence to monitor individual molding machine power usage, automatically calculating 'Energy Cost per Unit', while AI assists in parameter optimization.",
+    ind_4_res: "Uncovered true hidden costs to boost unit profit margins and extended the lifespan of expensive plastic molds by 20%.",
+
+    ind_5_pain: "High operational risks from potential leaks or critical machine failures, alongside intense pressure from environmental regulations and carbon emission targets (ESG).",
+    ind_5_sol: "Utilize the Executive Intelligence Dashboard to monitor the safety of critical valves and pumps, alongside the ESG & Carbon module to track real-time emission rates.",
+    ind_5_res: "Elevated factory safety levels to maximum standards, mitigated critical risks, and enabled one-click ESG reporting to comply with global regulations like CBAM.",
+
+    hero_badge: "SpareX Platform 2.0 is now available",
+    hero_title1: "Elevate your factory",
+    hero_title2: "to the Smart Industry era",
+    hero_desc: "Enterprise-grade SaaS platform to connect, analyze, and control every production process. Maximize efficiency, reduce waste, and command in real-time.",
+    hero_btn_start: "Request Demo",
+    hero_btn_sales: "Contact Sales",
+    brands_title: "Seamlessly integrating with global industrial standards",
+    sol_label: "Enterprise Solutions",
+    sol_title: "End-to-End Factory Management Solutions",
+    sol_desc: "Drive your production lines with superior insights and control. Designed for modern industries demanding high agility and precision.",
+    
+    // Solution 1: Smart Factory Platform
+    sol_1_title: "Smart Factory Platform",
+    sol_1_desc: "Cloud-based production data hub. Seamlessly connect all departments, manage resources, and track orders.",
+    sol_1_f1: "Executive Intelligence",
+    sol_1_f2: "Energy Intelligence",
+    sol_1_f3: "Production Intelligence",
+    sol_1_f4: "Smart Maintenance",
+    sol_1_f5: "Alarm & Event Intelligence",
+    sol_1_f6: "ESG & Carbon Intelligence",
+    sol_1_f7: "Digital Twin",
+    sol_1_f8: "AI Copilot",
+    sol_1_obj: "Centralize all production data into a single platform, advancing towards a paperless digital factory.",
+    sol_1_do: "Build a Cloud-based Hub that interconnects machine data, ERP systems, production lines, and warehouses, fully supporting Digital Twin technology.",
+    sol_1_help: "Eliminates data silos, ensuring all levels from operators to executives work on the same accurate, real-time dataset.",
+    sol_1_impact: "Achieves 100% operational transparency, eradicates human recording errors, and establishes a scalable foundation for future growth.",
+    
+    // Detailed Modules for Smart Factory Platform (EN)
+    mod_1_detail: "An intelligent dashboard designed for C-Level executives. It aggregates and processes data from all departments across the factory, displaying it on a single screen in real-time. Gain a comprehensive overview of production efficiency (OEE), energy costs, and key machine statuses to support precise, data-driven strategic decision-making.",
+    mod_2_detail: "Machine-level energy management system. It detects and analyzes energy consumption patterns using AI to identify waste points. It alerts you to abnormal power usage during peak loads and automatically generates reports on energy cost per unit of production.",
+    mod_3_detail: "Deep dive into every production process with real-time OEE tracking. Analyze factors causing efficiency loss, including Availability (downtime), Performance (speed loss), and Quality (defects), complete with root cause displays so engineering teams can resolve bottlenecks instantly.",
+    mod_4_detail: "Shift from traditional to Predictive Maintenance. Utilizing AI to analyze sensor data (e.g., vibration, temperature) to assess machine health and predict component failure. The system provides advanced warnings, allowing teams to prep spare parts and plan maintenance, significantly reducing unplanned downtime.",
+    mod_5_detail: "A centralized hub for alarms across the factory. AI helps filter and prioritize events to reduce Alarm Fatigue. The system immediately sends notifications to responsible personnel via mobile or email, attaching preliminary data to aid in quick resolution.",
+    mod_6_detail: "Meet sustainability trends and CBAM regulations with automated carbon footprint calculation (Scope 1, 2) based on actual factory energy use. Quickly generate ESG reports according to international standards, enhancing competitiveness and retaining global supply chain clients.",
+    mod_7_detail: "Digital Twin technology replicates the physical production line's environment and operational status into a virtual world. This allows engineers to test parameter changes or run 'What-if' scenarios without risking actual production, minimizing errors and saving time.",
+    mod_8_detail: "A personalized intelligent assistant powered by Generative AI. It analyzes massive datasets to provide easy-to-understand recommendations. Users can ask questions like 'Why did Line 2 production drop yesterday?' The AI will pull OEE data, maintenance logs, and events to provide an analysis and suggest immediate solutions.",
+
+    // Solution 2: Automation Control & System Integration
+    sol_2_title: "Automation Control & System Integration",
+    sol_2_desc: "System integration for automated control. Remotely command and adjust machine parameters seamlessly.",
+    sol_2_f1: "PLC & SCADA Integration",
+    sol_2_f2: "Remote Parameter Configuration",
+    sol_2_f3: "Automated Workflows & Triggers",
+    sol_2_obj: "Upgrade manual control systems into seamlessly synchronized automated operations.",
+    sol_2_do: "Integrate PLCs, SCADA, and industrial robotics (System Integration) to work cohesively, allowing remote parameter configurations.",
+    sol_2_help: "Reduces reliance on manual labor in high-risk or high-precision areas by creating automated workflow triggers.",
+    sol_2_impact: "Enhances workplace safety, decreases human error by over 90%, and maintains a consistent product quality across all batches.",
+    
+    // Solution 3: Industrial Components
+    sol_3_title: "Industrial Components",
+    sol_3_desc: "High-quality industrial spare parts distribution with spec matching and engineering consultation to suit your systems.",
+    sol_3_f1: "Spare Parts Sourcing & Spec Matching",
+    sol_3_f2: "Engineering Consultation & Installation",
+    sol_3_f3: "Spare Parts Management",
+    sol_3_obj: "Fulfill precise and rapid spare parts requirements to maintain uninterrupted production.",
+    sol_3_do: "Source parts from leading brands, with expert engineers recommending the most suitable components for your machinery.",
+    sol_3_help: "Eliminates issues with ordering incorrect specs or spending too much time searching, helping maintenance teams work efficiently.",
+    sol_3_impact: "Significantly reduces Mean Time to Repair (MTTR) and effectively helps control maintenance budgets.",
+
+    arch_label: "Seamless Integration",
+    arch_title: "Limitless IIoT Device Connectivity",
+    arch_desc: "SpareX architecture is designed to support connections with sensors, PLCs, and various machine brands. Process Big Data via Edge Computing and display on a world-class secure Cloud Dashboard.",
+    arch_f1_title: "Real-time Data Processing",
+    arch_f1_desc: "Update factory status in milliseconds. Never miss a critical event.",
+    arch_f2_title: "Bank-grade Security",
+    arch_f2_desc: "End-to-end encrypted data security system.",
+    arch_f3_title: "Access Anywhere",
+    arch_f3_desc: "Manage your factory from anywhere in the world via web browser and mobile.",
+    
+    // About Story EN
+    about_story_label: "Our Story",
+    about_story_title: "Evolution of SpareX Solutions",
+    about_story_p1: "SpareX began as an industrial spare parts distributor before expanding into Automation & Control System consulting. Working closely with clients, we realized many struggled to prioritize machine maintenance due to a lack of actionable, real-world data.",
+    about_story_p2: "To solve this, we utilized 'Energy Consumption' as a key metric via Energy Monitoring solutions. However, existing market platforms were limited, imposing increasing costs per measurement point (Tag) and lacking long-term flexibility.",
+    about_story_p3: "Addressing these pain points, we developed the <b>SpareX Energy Intelligence Dashboard</b>. A proprietary platform where clients make a one-time investment and can expand measurement points limitlessly.",
+    core_val_1: "Scalable", core_val_1_desc: "One-time investment, limitless expansion.",
+    core_val_2: "Flexible", core_val_2_desc: "Highly adaptable to your factory's unique needs.",
+    core_val_3: "Data-Driven", core_val_3_desc: "Precise decisions based on data, not feelings.",
+
+    about_label: "Contact Us",
+    about_title: "Our Team & Experts",
+    about_desc: "Ready to consult and support your business towards becoming a fully Smart Factory.",
+
+    cta_title: "Ready to transform your factory?",
+    cta_desc: "Start using SpareX today. Experience superior factory management, reduce hidden costs, and increase your business profitability.",
+    cta_btn1: "Contact Our Experts",
+    cta_btn2: "Watch Demo Video",
+    ft_desc: "Leading Smart Factory platform leader. Managing and elevating industrial factory efficiency in the digital 4.0 era.",
+    ft_sol: "Solutions",
+    ft_company: "Company",
+    ft_about: "About Us",
+    ft_customers: "Our Customers",
+    ft_careers: "Careers",
+    ft_contact: "Contact Us",
+    ft_follow: "Follow Us",
+    ft_rights: "© 2026 SpareX Company Limited. All rights reserved.",
+
+    // Insight Articles EN
+    insight_label: "Industry Insights",
+    insight_title: "Articles & Industry Trends",
+    insight_desc: "Latest updates on Smart Factory, AI, Energy Management, and Global Environmental Trends.",
+    
+    art_cat_1: "Smart Factory", 
+    art_title_1: "5 Steps to Transform a Legacy Factory into a Smart Factory",
+    art_content_1: "Transforming a factory doesn't mean ripping out all the old machines. It’s about extracting 'data' from existing assets to maximize their utility.\n\nStart by installing IoT sensors to capture baseline data like temperature or running status. Then, connect this to a centralized cloud/edge system to give executives a holistic view. SpareX’s platform allows factories to scale their transformation step-by-step according to budget, without needing massive upfront capital.",
+    
+    art_cat_2: "Predictive Maintenance", 
+    art_title_2: "Why Preventive Maintenance is No Longer Enough",
+    art_content_2: "Many factories still rely on time-based (Preventive) maintenance, which often leads to replacing perfectly good parts (wasted cost) or suffering unexpected breakdowns before the maintenance cycle (lost opportunity).\n\nAI changes the game with 'Predictive Maintenance'. By using Machine Learning to analyze vibration and electrical current signatures, it predicts exactly when a component will fail. This allows engineers to intervene precisely, reducing downtime by over 50%.",
+    
+    art_cat_3: "OEE", 
+    art_title_3: "Deep Dive into 3 Factors Dragging Down Your Factory's OEE",
+    art_content_3: "A low OEE (Overall Equipment Effectiveness) stems from three variables: Availability (frequent stops), Performance (running below rated speed), and Quality (high defect rates).\n\nPaper-based tracking obscures the true Root Causes. Switching to a digital OEE Dashboard captures 'Micro-stops' that last only seconds but add up to hours over a month. This empowers the floor team to fix precise bottlenecks and instantly boost throughput.",
+    
+    art_cat_4: "Energy & ESG", 
+    art_title_4: "Tackling CBAM with Energy Intelligence Systems",
+    art_content_4: "The EU's Carbon Border Adjustment Mechanism (CBAM) is pressuring global manufacturers to declare their carbon footprints. Without precise data, factories face high default tariffs and risk losing their competitive edge.\n\nImplementing an Energy Intelligence system allows factories to calculate indirect greenhouse gas emissions (Scope 2) in real-time. It automatically generates transparent ESG reports, keeping your factory compliant and trusted within the global supply chain.",
+    
+    art_cat_5: "Digital Twin", 
+    art_title_5: "Digital Twin: De-risking Production Line Investments",
+    art_content_5: "Modifying a factory layout or building a new production line carries immense cost and risk. Miscalculating cycle times can create physical bottlenecks that are extremely expensive to fix later.\n\nDigital Twin technology lets engineers simulate robot and machine operations in a virtual space. They can run 'What-if' scenarios, like adjusting conveyor speeds, to find the absolute optimal workflow before pouring any concrete or buying equipment.",
+    
+    art_cat_6: "System Integration", 
+    art_title_6: "Breaking Down Data Silos for Unified Operations",
+    art_content_6: "The biggest hurdle for legacy factories is having machines from various brands (different PLCs) that cannot communicate. This forces production, maintenance, and warehouse teams to work in isolated silos.\n\nSpareX’s System Integration acts as a universal translator. It bridges disparate protocols, pulling OT (Operational Technology) data up to the IT (Information Technology) level like ERPs, ensuring every department operates on a Single Source of Truth.",
+  }
+};
+
+const AppContext = createContext();
+
+const Navbar = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { t, theme, toggleTheme, lang, toggleLang } = useContext(AppContext);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-white/95 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none' : 'bg-transparent'}`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-20">
+          <div className="flex items-center gap-3 cursor-pointer">
+            <img 
+              src="https://i.postimg.cc/5yCtkcGF/Spare-X-01.png" 
+              alt="SpareX Logo" 
+              className="w-20 h-20 sm:w-24 sm:h-24 object-contain"
+            />
+          </div>
+          
+          <div className="hidden lg:block">
+            <div className="ml-8 flex items-center space-x-6">
+              
+              {/* Solutions Dropdown */}
+              <div className="relative group py-6">
+                <button className="text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-white text-sm font-medium transition-colors flex items-center gap-1">
+                  {t.nav_solutions} <ChevronDown className="w-4 h-4 opacity-70 group-hover:rotate-180 transition-transform" />
+                </button>
+                <div className="absolute top-full left-0 w-64 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform origin-top-left -translate-y-2 group-hover:translate-y-0">
+                  <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800 p-2 flex flex-col gap-1">
+                    {[t.sol_item_1, t.sol_item_2, t.sol_item_3].map((item, i) => (
+                      <a key={i} href="#solutions" className="px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg text-sm text-slate-700 dark:text-slate-300 transition-colors block">
+                        {item}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Platform Dropdown */}
+              <div className="relative group py-6">
+                <button className="text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-white text-sm font-medium transition-colors flex items-center gap-1">
+                  {t.nav_platform} <ChevronDown className="w-4 h-4 opacity-70 group-hover:rotate-180 transition-transform" />
+                </button>
+                <div className="absolute top-full left-0 w-64 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform origin-top-left -translate-y-2 group-hover:translate-y-0">
+                  <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800 p-2 flex flex-col gap-1">
+                    {[
+                      t.plat_item_1, t.plat_item_2, t.plat_item_3, t.plat_item_4,
+                      t.plat_item_5, t.plat_item_6, t.plat_item_7, t.plat_item_8
+                    ].map((item, i) => (
+                      <a key={i} href="#platform" className="px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg text-sm text-slate-700 dark:text-slate-300 transition-colors block">
+                        {item}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Industry Dropdown */}
+              <div className="relative group py-6">
+                <button className="text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-white text-sm font-medium transition-colors flex items-center gap-1">
+                  {t.nav_industry} <ChevronDown className="w-4 h-4 opacity-70 group-hover:rotate-180 transition-transform" />
+                </button>
+                <div className="absolute top-full left-0 w-64 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform origin-top-left -translate-y-2 group-hover:translate-y-0">
+                  <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800 p-2 flex flex-col gap-1">
+                    {[t.ind_item_1, t.ind_item_2, t.ind_item_3, t.ind_item_4, t.ind_item_5].map((item, i) => (
+                      <a key={i} href="#industry" className="px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg text-sm text-slate-700 dark:text-slate-300 transition-colors block">
+                        {item}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Insight */}
+              <a href="#insight" className="text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-white py-6 text-sm font-medium transition-colors block">
+                {t.nav_insight}
+              </a>
+
+              {/* About Us */}
+              <a href="#about" className="text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-white py-6 text-sm font-medium transition-colors block">
+                {t.nav_about}
+              </a>
+
+            </div>
+          </div>
+
+          <div className="hidden lg:flex gap-4 items-center">
+            <div className="flex items-center gap-2 mr-2 pr-4 border-r border-slate-300 dark:border-slate-700">
+              <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 transition-colors" aria-label="Toggle Theme">
+                {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              </button>
+              <button onClick={toggleLang} className="w-10 h-10 flex items-center justify-center rounded-full font-bold text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                {lang === 'th' ? 'EN' : 'TH'}
+              </button>
+            </div>
+            <button className="text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-white text-sm font-medium transition-colors">
+              {t.nav_login}
+            </button>
+            <button className="bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:shadow-lg dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]">
+              {t.nav_demo}
+            </button>
+          </div>
+
+          {/* Mobile Actions */}
+          <div className="lg:hidden flex items-center gap-2">
+             <button onClick={toggleTheme} className="p-2 text-slate-600 dark:text-slate-300">
+                {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+             </button>
+             <button onClick={toggleLang} className="font-bold text-sm text-slate-600 dark:text-slate-300">
+                {lang === 'th' ? 'EN' : 'TH'}
+             </button>
+            <button onClick={() => setIsOpen(!isOpen)} className="text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-white p-2">
+              {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      {isOpen && (
+        <div className="lg:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-white/10 shadow-lg max-h-[80vh] overflow-y-auto">
+          <div className="px-4 py-4 space-y-4">
+            
+            {/* Solutions Mobile */}
+            <div>
+              <div className="font-semibold text-slate-900 dark:text-white mb-2">{t.nav_solutions}</div>
+              <div className="pl-4 border-l-2 border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+                {[t.sol_item_1, t.sol_item_2, t.sol_item_3].map((item, i) => (
+                  <a key={i} href="#solutions" onClick={() => setIsOpen(false)} className="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-white text-sm">{item}</a>
+                ))}
+              </div>
+            </div>
+
+            {/* Platform Mobile */}
+            <div>
+              <div className="font-semibold text-slate-900 dark:text-white mb-2">{t.nav_platform}</div>
+              <div className="pl-4 border-l-2 border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+                {[
+                  t.plat_item_1, t.plat_item_2, t.plat_item_3, t.plat_item_4,
+                  t.plat_item_5, t.plat_item_6, t.plat_item_7, t.plat_item_8
+                ].map((item, i) => (
+                  <a key={i} href="#platform" onClick={() => setIsOpen(false)} className="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-white text-sm">{item}</a>
+                ))}
+              </div>
+            </div>
+
+            {/* Industry Mobile */}
+            <div>
+              <div className="font-semibold text-slate-900 dark:text-white mb-2">{t.nav_industry}</div>
+              <div className="pl-4 border-l-2 border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+                {[t.ind_item_1, t.ind_item_2, t.ind_item_3, t.ind_item_4, t.ind_item_5].map((item, i) => (
+                  <a key={i} href="#industry" onClick={() => setIsOpen(false)} className="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-white text-sm">{item}</a>
+                ))}
+              </div>
+            </div>
+
+            <a href="#insight" onClick={() => setIsOpen(false)} className="block font-semibold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-white">{t.nav_insight}</a>
+            <a href="#about" onClick={() => setIsOpen(false)} className="block font-semibold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-white">{t.nav_about}</a>
+            
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
+              <button className="w-full text-center text-slate-600 dark:text-slate-300 font-medium py-2 border border-slate-200 dark:border-slate-700 rounded-md">{t.nav_login}</button>
+              <button className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white px-3 py-2.5 rounded-md font-medium">{t.nav_demo}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </nav>
+  );
+};
+
+const Hero = () => {
+  const { t, lang, setIsEmailModalOpen, setEmailSubject, setEmailBody } = useContext(AppContext);
+
+  const handleRequestDemo = () => {
+    setEmailSubject(lang === 'th' ? 'ขอรับการสาธิตระบบ (Demo) SpareX Smart Factory Platform' : 'Request for SpareX Smart Factory Platform Demo');
+    setEmailBody(lang === 'th' ? 'เรียน ทีมงาน SpareX,\n\nฉันมีความสนใจที่จะขอรับการสาธิต (Demo) การใช้งานระบบ SpareX Smart Factory Platform สำหรับโรงงานของฉัน รบกวนติดต่อกลับเพื่อนัดหมายเวลาและนำเสนอรายละเอียดเพิ่มเติม\n\nข้อมูลติดต่อ:\nชื่อ - นามสกุล: [พิมพ์ชื่อของคุณ]\nบริษัท: [พิมพ์ชื่อบริษัท]\nเบอร์โทรศัพท์: [พิมพ์เบอร์โทรศัพท์]\n\nขอแสดงความนับถือ' : 'Dear SpareX Team,\n\nI am interested in requesting a demo of the SpareX Smart Factory Platform for my factory. Please contact me back to schedule a meeting and present further details.\n\nContact Information:\nName: [Your Name]\nCompany: [Your Company]\nPhone: [Your Phone Number]\n\nBest regards');
+    setIsEmailModalOpen(true);
+  };
+
+  const handleContactSales = () => {
+    setEmailSubject(lang === 'th' ? 'ติดต่อสอบถามรายละเอียดระบบ SpareX' : 'Inquiry about SpareX Platform');
+    setEmailBody(lang === 'th' ? 'เรียน ทีมงาน SpareX,\n\nฉันต้องการสอบถามข้อมูลเพิ่มเติมเกี่ยวกับแพลตฟอร์มของคุณ...' : 'Dear SpareX Team,\n\nI would like to request more information about your platform...');
+    setIsEmailModalOpen(true);
+  };
+
+  return (
+    <div className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden transition-colors duration-300">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] opacity-30 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-b from-blue-500/10 to-transparent dark:from-blue-600/20"></div>
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-[100px]"></div>
+        <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-[100px]"></div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 mb-8 backdrop-blur-sm transition-colors">
+          <span className="flex h-2 w-2 rounded-full bg-cyan-500 dark:bg-cyan-400"></span>
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{t.hero_badge}</span>
+        </div>
+        
+        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-8 leading-tight transition-colors">
+          {t.hero_title1} <br />
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-300">
+            {t.hero_title2}
+          </span>
+        </h1>
+        
+        <p className="mt-4 text-xl md:text-2xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto font-light leading-relaxed mb-10 transition-colors">
+          {t.hero_desc}
+        </p>
+        
+        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <button onClick={handleRequestDemo} className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 dark:hover:from-blue-500 dark:hover:to-cyan-400 text-white rounded-full font-semibold text-lg transition-all hover:shadow-[0_0_20px_rgba(34,211,238,0.3)] dark:hover:shadow-[0_0_30px_rgba(34,211,238,0.4)] flex items-center justify-center gap-2">
+            {t.hero_btn_start} <ChevronRight className="w-5 h-5" />
+          </button>
+          <button onClick={handleContactSales} className="w-full sm:w-auto px-8 py-4 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-full font-semibold text-lg transition-all border border-slate-200 dark:border-slate-700 shadow-sm dark:shadow-none">
+            {t.hero_btn_sales}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const BrandsSection = () => {
+  const { t } = useContext(AppContext);
+
+  // ข้อมูลจำลองแบรนด์ 10 แบรนด์ในอุตสาหกรรม Automation (ใช้ลิงก์ภาพ SVG หรือ PNG โปร่งใส)
+  const brands = [
+    { name: "Siemens", logo: "https://upload.wikimedia.org/wikipedia/commons/5/5f/Siemens-logo.svg", h: "h-6 sm:h-8" },
+    { name: "Schneider Electric", logo: "https://upload.wikimedia.org/wikipedia/commons/9/95/Schneider_Electric_2007.svg", h: "h-8 sm:h-12" },
+    { name: "Mitsubishi Electric", logo: "https://upload.wikimedia.org/wikipedia/commons/5/5a/Mitsubishi_logo.svg", h: "h-10 sm:h-14" },
+    { name: "Omron", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/OMRON_Logo.svg/3840px-OMRON_Logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail", h: "h-4 sm:h-6" },
+    { name: "ABB", logo: "https://upload.wikimedia.org/wikipedia/commons/0/00/ABB_logo.svg", h: "h-6 sm:h-8" },
+    { name: "Fanuc", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Fanuc_logo.svg/3840px-Fanuc_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail", h: "h-5 sm:h-7" },
+    { name: "Keyence", logo: "https://wp.logos-download.com/wp-content/uploads/2022/12/Keyence_Logo.png?dl", h: "h-5 sm:h-7" },
+    { name: "Beckhoff", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Beckhoff_Logo.svg/3840px-Beckhoff_Logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail", h: "h-5 sm:h-7" },
+    { name: "Siasun", logo: "https://en.siasun.com/wp-content/uploads/2023/10/%E8%93%9DLOGO.png", h: "h-6 sm:h-8" },
+    { name: "SICK", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Logo_SICK_AG_2009.svg/3840px-Logo_SICK_AG_2009.svg.png", h: "h-10 sm:h-14" },
+    { name: "Estun", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Estun_Logo.svg/1280px-Estun_Logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail", h: "h-6 sm:h-8" },
+  ];
+
+  return (
+    <div className="py-12 bg-slate-50/50 dark:bg-slate-900/10 border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-10">
+          {t.brands_title}
+        </p>
+        <div className="flex flex-wrap justify-center items-center gap-x-10 gap-y-10 sm:gap-x-16 sm:gap-y-12 opacity-80 hover:opacity-100 transition-opacity duration-300">
+          {brands.map((brand, idx) => (
+            <div key={idx} className="group relative flex items-center justify-center">
+              <img 
+                src={brand.logo} 
+                alt={brand.name} 
+                title={brand.name}
+                className={`object-contain ${brand.h} grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 dark:brightness-[100] dark:grayscale dark:opacity-50 dark:group-hover:brightness-100 dark:group-hover:grayscale-0 dark:group-hover:opacity-100 transition-all duration-500 cursor-pointer`} 
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const SolutionCard = ({ icon: Icon, title, description, features, image, onClick }) => {
+  const { lang } = useContext(AppContext);
+  return (
+    <div 
+      onClick={onClick}
+      className="bg-white dark:bg-slate-900/50 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-2xl hover:-translate-y-2 transition-all duration-300 shadow-lg shadow-slate-200/50 hover:shadow-xl dark:shadow-none dark:hover:shadow-[0_10px_40px_rgba(0,0,0,0.5)] dark:hover:border-slate-700 group relative overflow-hidden cursor-pointer flex flex-col h-full"
+    >
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-500/5 dark:to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-0"></div>
+      
+      {image && (
+        <div className="w-full h-40 overflow-hidden relative z-10 shrink-0">
+          <img src={image} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-slate-900/80 to-transparent"></div>
+        </div>
+      )}
+
+      <div className={`relative z-10 px-8 pb-8 ${image ? 'pt-2' : 'pt-8'} flex-1 flex flex-col`}>
+        <div className={`w-14 h-14 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 group-hover:bg-blue-50 dark:group-hover:bg-slate-700 border border-slate-100 dark:border-slate-700 shadow-sm relative z-20 ${image ? '-mt-10' : ''}`}>
+          <Icon className="w-7 h-7 text-blue-600 dark:text-cyan-400" />
+        </div>
+        
+        <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 transition-colors">{title}</h3>
+        <p className="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed transition-colors flex-1">
+          {description}
+        </p>
+        
+        <ul className={`mb-8 ${features.length > 4 ? 'grid grid-cols-2 gap-x-2 gap-y-3' : 'space-y-3'}`}>
+          {features.map((feature, index) => (
+            <li key={index} className="flex items-start gap-2 text-slate-700 dark:text-slate-300 text-xs sm:text-sm transition-colors">
+              <div className="mt-0.5 bg-blue-100 dark:bg-cyan-500/20 rounded-full p-0.5 shrink-0">
+                <ChevronRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-blue-600 dark:text-cyan-400" />
+              </div>
+              <span className="leading-tight">{feature}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto flex items-center text-sm font-semibold text-blue-600 dark:text-cyan-400">
+          {lang === 'th' ? 'ดูโซลูชันนี้' : 'View Solution'} <ArrowRight className="w-4 h-4 ml-1 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const SolutionsSection = () => {
+  const { t, lang } = useContext(AppContext);
+  const [selectedSolution, setSelectedSolution] = useState(null);
+
+  // Prevent background scrolling when modal is open
+  useEffect(() => {
+    if (selectedSolution) document.body.style.overflow = 'hidden';
+    else document.body.style.overflow = 'unset';
+    return () => { document.body.style.overflow = 'unset'; }
+  }, [selectedSolution]);
+
+  const solutions = [
+    {
+      icon: Factory,
+      title: t.sol_1_title,
+      description: t.sol_1_desc,
+      features: [
+        t.sol_1_f1, t.sol_1_f2, t.sol_1_f3, t.sol_1_f4, 
+        t.sol_1_f5, t.sol_1_f6, t.sol_1_f7, t.sol_1_f8
+      ],
+      image: "https://i.postimg.cc/Hnyc4Scp/Chanachon-Thianhirankul-Industrial-factory-control-room-large-digital-screen-showing-ele-e71ba744-17.webp",
+      obj: t.sol_1_obj,
+      do: t.sol_1_do,
+      help: t.sol_1_help,
+      impact: t.sol_1_impact,
+      modules: [
+        { title: t.sol_1_f1, detail: t.mod_1_detail, icon: BarChart2 },
+        { title: t.sol_1_f2, detail: t.mod_2_detail, icon: Zap },
+        { title: t.sol_1_f3, detail: t.mod_3_detail, icon: Activity },
+        { title: t.sol_1_f4, detail: t.mod_4_detail, icon: Wrench },
+        { title: t.sol_1_f5, detail: t.mod_5_detail, icon: BellRing },
+        { title: t.sol_1_f6, detail: t.mod_6_detail, icon: Leaf },
+        { title: t.sol_1_f7, detail: t.mod_7_detail, icon: Layers },
+        { title: t.sol_1_f8, detail: t.mod_8_detail, icon: Bot }
+      ]
+    },
+    {
+      icon: Cpu,
+      title: t.sol_2_title,
+      description: t.sol_2_desc,
+      features: [t.sol_2_f1, t.sol_2_f2, t.sol_2_f3],
+      image: "https://i.postimg.cc/t4HPDHz7/Gemini-Generated-Image-b0z53sb0z53sb0z5.png",
+      obj: t.sol_2_obj,
+      do: t.sol_2_do,
+      help: t.sol_2_help,
+      impact: t.sol_2_impact
+    },
+    {
+      icon: Settings2,
+      title: t.sol_3_title,
+      description: t.sol_3_desc,
+      features: [t.sol_3_f1, t.sol_3_f2, t.sol_3_f3],
+      image: "https://www.augury.com/wp-content/uploads/iStock-959296276.jpg",
+      obj: t.sol_3_obj,
+      do: t.sol_3_do,
+      help: t.sol_3_help,
+      impact: t.sol_3_impact
+    }
+  ];
+
+  // Helper component to safely render dynamic icons
+  const renderIcon = (IconComponent) => {
+    if (!IconComponent) return null;
+    return <IconComponent className="w-10 h-10 text-cyan-500" />;
+  };
+
+  return (
+    <div id="solutions" className="py-24 relative bg-slate-50/50 dark:bg-transparent transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-blue-600 dark:text-blue-400 font-semibold tracking-wide uppercase text-sm mb-3 transition-colors">{t.sol_label}</h2>
+          <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6 transition-colors">{t.sol_title}</h3>
+          <p className="text-slate-600 dark:text-slate-400 text-lg transition-colors">
+            {t.sol_desc}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {solutions.map((sol, idx) => (
+            <SolutionCard key={idx} {...sol} onClick={() => setSelectedSolution(sol)} />
+          ))}
+        </div>
+      </div>
+
+      {/* Solution Full Page Overlay */}
+      {selectedSolution && (
+        <div className="fixed inset-0 z-[100] bg-white dark:bg-slate-950 overflow-y-auto w-full h-full transition-all duration-300">
+          
+          {/* Top Nav for Solution Detail */}
+          <div className="sticky top-0 z-20 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 h-16 flex items-center justify-between shadow-sm">
+             <button 
+               onClick={() => setSelectedSolution(null)} 
+               className="flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-400 font-medium transition-colors"
+             >
+               <ArrowLeft className="w-5 h-5" /> {lang === 'th' ? 'กลับสู่หน้าหลัก' : 'Back to Home'}
+             </button>
+             <div className="font-bold text-lg bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-300">
+               SpareX Solutions
+             </div>
+          </div>
+          
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+            
+            {/* Header Title Area */}
+            <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-center mb-12 sm:mb-16">
+              <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-[2rem] bg-slate-50 dark:bg-slate-900 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-800 shadow-xl">
+                {renderIcon(selectedSolution.icon)}
+              </div>
+              <div className="text-center md:text-left">
+                <div className="text-cyan-600 dark:text-cyan-400 font-bold text-sm mb-2 uppercase tracking-widest">{t.sol_label}</div>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-tight">
+                  {selectedSolution.title}
+                </h1>
+              </div>
+            </div>
+
+            {/* Hero Image */}
+            <div className="w-full h-[250px] sm:h-[350px] md:h-[450px] rounded-3xl overflow-hidden shadow-2xl mb-16 relative group border border-slate-200 dark:border-slate-800">
+              <img src={selectedSolution.image} alt={selectedSolution.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/10 to-transparent"></div>
+            </div>
+
+            {/* 4 Quadrants Summary Grid */}
+            <div className="grid md:grid-cols-2 gap-8 md:gap-12 mb-20">
+              {/* Objective */}
+              <div>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 flex items-center justify-center text-blue-600 dark:text-cyan-400 shrink-0 border border-blue-100 dark:border-slate-700">
+                    <Globe className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-2xl font-bold text-slate-900 dark:text-white">{lang === 'th' ? 'จุดประสงค์ (Objective)' : 'Objective'}</h4>
+                </div>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-lg sm:pl-15">
+                  {selectedSolution.obj}
+                </p>
+              </div>
+
+              {/* What We Do */}
+              <div>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 flex items-center justify-center text-blue-600 dark:text-cyan-400 shrink-0 border border-blue-100 dark:border-slate-700">
+                    <Cpu className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-2xl font-bold text-slate-900 dark:text-white">{lang === 'th' ? 'สิ่งที่เราทำ (What We Do)' : 'What We Do'}</h4>
+                </div>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-lg sm:pl-15">
+                  {selectedSolution.do}
+                </p>
+              </div>
+
+              {/* How It Helps */}
+              <div>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 flex items-center justify-center text-blue-600 dark:text-cyan-400 shrink-0 border border-blue-100 dark:border-slate-700">
+                    <Zap className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-2xl font-bold text-slate-900 dark:text-white">{lang === 'th' ? 'ช่วยลูกค้าได้อย่างไร (How It Helps)' : 'How It Helps'}</h4>
+                </div>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-lg sm:pl-15">
+                  {selectedSolution.help}
+                </p>
+              </div>
+
+              {/* Impact */}
+              <div className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-slate-800 dark:to-slate-800/50 p-8 rounded-3xl border border-blue-100 dark:border-slate-700 shadow-sm relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 dark:bg-cyan-400/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-900 flex items-center justify-center text-blue-600 dark:text-cyan-400 shrink-0 shadow-sm border border-slate-100 dark:border-slate-800">
+                      <BarChart2 className="w-6 h-6" />
+                    </div>
+                    <h4 className="text-2xl font-bold text-slate-900 dark:text-white">{lang === 'th' ? 'ผลกระทบเชิงบวก (Impact)' : 'Impact'}</h4>
+                  </div>
+                  <p className="text-slate-800 dark:text-slate-200 leading-relaxed text-lg font-medium">
+                    {selectedSolution.impact}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Detailed Modules Section (If the solution has modules) */}
+            {selectedSolution.modules && (
+              <div className="pt-20 border-t border-slate-200 dark:border-slate-800">
+                <div className="text-center mb-16">
+                  <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6">
+                    {lang === 'th' ? 'เจาะลึก 8 โมดูลอัจฉริยะ' : 'In-depth Smart Modules'}
+                  </h2>
+                  <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
+                    {lang === 'th' 
+                      ? 'สำรวจความสามารถเชิงลึกของแต่ละโมดูลใน Smart Factory Platform ที่ออกแบบมาเพื่อแก้ไขปัญหาและยกระดับประสิทธิภาพโรงงานของคุณอย่างตรงจุด' 
+                      : 'Explore the comprehensive capabilities of each Smart Factory Platform module, meticulously designed to solve specific challenges and elevate your factory\'s performance.'}
+                  </p>
+                </div>
+
+                <div className="space-y-8">
+                  {selectedSolution.modules.map((mod, idx) => (
+                    <div key={idx} className="flex flex-col md:flex-row gap-6 md:gap-10 bg-slate-50 dark:bg-slate-900/50 p-8 sm:p-10 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl dark:shadow-none hover:border-blue-300 dark:hover:border-slate-600 transition-all duration-300 group relative overflow-hidden">
+                       <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-blue-500 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                       
+                       <div className="md:w-1/3 lg:w-1/4 flex flex-col items-center md:items-start shrink-0">
+                          <div className="w-20 h-20 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-blue-600 dark:text-cyan-400 mb-6 shadow-md group-hover:scale-110 transition-transform duration-500 border border-slate-100 dark:border-slate-700">
+                             <mod.icon className="w-10 h-10" />
+                          </div>
+                          <h4 className="text-2xl font-bold text-slate-900 dark:text-white text-center md:text-left leading-tight">{mod.title}</h4>
+                       </div>
+                       
+                       <div className="md:w-2/3 lg:w-3/4 flex items-center">
+                          <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-lg sm:text-xl font-light">
+                            {mod.detail}
+                          </p>
+                       </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            {/* Bottom CTA to Close */}
+            <div className="mt-24 pt-12 border-t border-slate-200 dark:border-slate-800 flex justify-center">
+              <button 
+                onClick={() => setSelectedSolution(null)} 
+                className="px-10 py-5 bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 rounded-full font-bold text-lg transition-all shadow-xl flex items-center gap-3 hover:-translate-y-1"
+              >
+                 <X className="w-6 h-6" /> {lang === 'th' ? 'ปิดและกลับสู่หน้าหลัก' : 'Close and Return Home'}
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const IndustrySection = () => {
+  const { t, lang } = useContext(AppContext);
+  const [selectedIndustry, setSelectedIndustry] = useState(null);
+
+  useEffect(() => {
+    if (selectedIndustry) document.body.style.overflow = 'hidden';
+    else document.body.style.overflow = 'unset';
+    return () => { document.body.style.overflow = 'unset'; }
+  }, [selectedIndustry]);
+
+  const industries = [
+    {
+      icon: Car,
+      title: t.ind_1_title,
+      description: t.ind_1_desc,
+      image: "https://i.postimg.cc/YSynV996/Automotive-Industry-e1711369865660.jpg",
+      pain: t.ind_1_pain,
+      sol: t.ind_1_sol,
+      res: t.ind_1_res
+    },
+    {
+      icon: Cpu,
+      title: t.ind_2_title,
+      description: t.ind_2_desc,
+      image: "https://i.postimg.cc/xjsv37Xm/unnamed.jpg",
+      pain: t.ind_2_pain,
+      sol: t.ind_2_sol,
+      res: t.ind_2_res
+    },
+    {
+      icon: Coffee,
+      title: t.ind_3_title,
+      description: t.ind_3_desc,
+      image: "https://i.postimg.cc/HnJ9y49g/econ-packaged-meat.jpg",
+      pain: t.ind_3_pain,
+      sol: t.ind_3_sol,
+      res: t.ind_3_res
+    },
+    {
+      icon: Package,
+      title: t.ind_4_title,
+      description: t.ind_4_desc,
+      image: "https://i.postimg.cc/d0tH0CpK/pet-bottles.jpg",
+      pain: t.ind_4_pain,
+      sol: t.ind_4_sol,
+      res: t.ind_4_res
+    },
+    {
+      icon: Droplets,
+      title: t.ind_5_title,
+      description: t.ind_5_desc,
+      image: "https://i.postimg.cc/k5BQZvLy/Chemical-Processing.jpg",
+      pain: t.ind_5_pain,
+      sol: t.ind_5_sol,
+      res: t.ind_5_res
+    }
+  ];
+
+  const renderIcon = (IconComponent) => {
+    if (!IconComponent) return null;
+    return <IconComponent className="w-8 h-8 text-cyan-500" />;
+  };
+
+  return (
+    <div id="industry" className="py-24 relative bg-slate-50 dark:bg-slate-900/50 transition-colors duration-300">
+      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-blue-600 dark:text-blue-400 font-semibold tracking-wide uppercase text-sm mb-3 transition-colors">{t.ind_sec_label}</h2>
+          <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6 transition-colors">{t.ind_sec_title}</h3>
+          <p className="text-slate-600 dark:text-slate-400 text-lg transition-colors">
+            {t.ind_sec_desc}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {industries.map((ind, idx) => (
+            <div 
+              key={idx} 
+              onClick={() => setSelectedIndustry(ind)}
+              className="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-xl dark:shadow-none h-72 lg:h-96 cursor-pointer"
+            >
+              <img 
+                src={ind.image} 
+                alt={ind.title} 
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/70 to-slate-900/20 opacity-90 group-hover:opacity-85 transition-opacity duration-300"></div>
+
+              <div className="absolute inset-0 p-6 flex flex-col justify-end">
+                <div className="w-10 h-10 rounded-xl bg-blue-600/30 backdrop-blur-md border border-blue-400/30 flex items-center justify-center mb-4 transform translate-y-6 group-hover:translate-y-0 transition-transform duration-500">
+                  <ind.icon className="w-5 h-5 text-cyan-300" />
+                </div>
+                <h4 className="text-lg lg:text-xl font-bold text-white mb-2 transform translate-y-6 group-hover:translate-y-0 transition-transform duration-500 leading-tight">{ind.title}</h4>
+                <div className="overflow-hidden">
+                  <p className="text-slate-300 text-xs sm:text-sm leading-relaxed opacity-0 max-h-0 group-hover:max-h-40 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 mb-2">
+                    {ind.description}
+                  </p>
+                  <span className="text-cyan-400 text-xs font-semibold flex items-center opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-100">
+                    {lang === 'th' ? 'คลิกเพื่อดูรายละเอียด' : 'Click to learn more'} <ArrowRight className="w-3 h-3 ml-1" />
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Industry Full Page Overlay */}
+      {selectedIndustry && (
+        <div className="fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 overflow-y-auto w-full h-full transition-all duration-300">
+          
+          {/* Top Nav */}
+          <div className="sticky top-0 z-20 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 h-16 flex items-center justify-between shadow-sm">
+             <button 
+               onClick={() => setSelectedIndustry(null)} 
+               className="flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-400 font-medium transition-colors"
+             >
+               <ArrowLeft className="w-5 h-5" /> {lang === 'th' ? 'กลับสู่หน้าหลัก' : 'Back to Home'}
+             </button>
+             <div className="font-bold text-lg bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-300">
+               SpareX for Industries
+             </div>
+          </div>
+          
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+            
+            {/* Header Area */}
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg mb-6">
+                {renderIcon(selectedIndustry.icon)}
+              </div>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight mb-4">
+                {selectedIndustry.title}
+              </h1>
+              <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
+                {lang === 'th' ? 'การประยุกต์ใช้แพลตฟอร์ม SpareX เพื่อยกระดับประสิทธิภาพอุตสาหกรรม' : 'How SpareX Platform elevates your industry performance'}
+              </p>
+            </div>
+
+            {/* Hero Image */}
+            <div className="w-full h-[250px] sm:h-[350px] rounded-3xl overflow-hidden shadow-2xl mb-16 relative border border-slate-200 dark:border-slate-800">
+              <img src={selectedIndustry.image} alt={selectedIndustry.title} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
+            </div>
+
+            {/* Content Details Grid */}
+            <div className="grid md:grid-cols-1 gap-8 mb-16">
+              
+              {/* Pain Point */}
+              <div className="bg-white dark:bg-slate-900/80 p-8 sm:p-10 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden group hover:border-red-200 dark:hover:border-red-900/50 transition-colors">
+                <div className="absolute top-0 left-0 w-1.5 h-full bg-red-400"></div>
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-500/10 flex items-center justify-center text-red-500 shrink-0">
+                    <Activity className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{lang === 'th' ? 'ความท้าทายที่พบเจอ (Pain Points)' : 'Industry Pain Points'}</h3>
+                </div>
+                <p className="text-slate-600 dark:text-slate-300 text-lg leading-relaxed sm:pl-16">
+                  {selectedIndustry.pain}
+                </p>
+              </div>
+
+              {/* Solution */}
+              <div className="bg-white dark:bg-slate-900/80 p-8 sm:p-10 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden group hover:border-blue-300 dark:hover:border-blue-800/50 transition-colors">
+                <div className="absolute top-0 left-0 w-1.5 h-full bg-blue-500"></div>
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+                    <Settings2 className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{lang === 'th' ? 'SpareX เข้ามาช่วยแก้ไขอย่างไร' : 'How SpareX Solves It'}</h3>
+                </div>
+                <p className="text-slate-600 dark:text-slate-300 text-lg leading-relaxed sm:pl-16">
+                  {selectedIndustry.sol}
+                </p>
+              </div>
+
+              {/* Results */}
+              <div className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-slate-800 dark:to-slate-800/50 p-8 sm:p-10 rounded-[2rem] border border-blue-100 dark:border-slate-700 shadow-sm relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-400/20 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-900 flex items-center justify-center text-green-500 dark:text-green-400 shrink-0 shadow-sm">
+                      <CheckCircle2 className="w-6 h-6" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{lang === 'th' ? 'ผลลัพธ์ที่คาดหวัง (Expected Outcomes)' : 'Expected Outcomes'}</h3>
+                  </div>
+                  <p className="text-slate-800 dark:text-slate-200 text-lg leading-relaxed sm:pl-16 font-medium">
+                    {selectedIndustry.res}
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Bottom CTA to Close */}
+            <div className="pt-8 border-t border-slate-200 dark:border-slate-800 flex justify-center">
+              <button 
+                onClick={() => setSelectedIndustry(null)} 
+                className="px-10 py-5 bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 rounded-full font-bold text-lg transition-all shadow-xl flex items-center gap-3 hover:-translate-y-1"
+              >
+                 <X className="w-6 h-6" /> {lang === 'th' ? 'ปิดและกลับสู่หน้าหลัก' : 'Close and Return Home'}
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ArchitectureSection = () => {
+  const { t } = useContext(AppContext);
+
+  return (
+    <div id="platform" className="py-24 bg-white dark:bg-slate-900/30 border-y border-slate-200 dark:border-white/5 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <div>
+            <h2 className="text-blue-600 dark:text-blue-400 font-semibold tracking-wide uppercase text-sm mb-3 transition-colors">{t.arch_label}</h2>
+            <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6 transition-colors">{t.arch_title}</h3>
+            <p className="text-slate-600 dark:text-slate-400 text-lg mb-8 leading-relaxed transition-colors">
+              {t.arch_desc}
+            </p>
+            
+            <div className="space-y-6">
+              <div className="flex gap-4">
+                <div className="w-12 h-12 rounded-lg bg-slate-50 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700 transition-colors">
+                  <BarChart2 className="text-blue-600 dark:text-cyan-400 w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-slate-900 dark:text-white font-semibold text-lg transition-colors">{t.arch_f1_title}</h4>
+                  <p className="text-slate-600 dark:text-slate-400 text-sm mt-1 transition-colors">{t.arch_f1_desc}</p>
+                </div>
+              </div>
+              <div className="flex gap-4">
+                <div className="w-12 h-12 rounded-lg bg-slate-50 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700 transition-colors">
+                  <ShieldCheck className="text-blue-600 dark:text-cyan-400 w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-slate-900 dark:text-white font-semibold text-lg transition-colors">{t.arch_f2_title}</h4>
+                  <p className="text-slate-600 dark:text-slate-400 text-sm mt-1 transition-colors">{t.arch_f2_desc}</p>
+                </div>
+              </div>
+              <div className="flex gap-4">
+                <div className="w-12 h-12 rounded-lg bg-slate-50 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700 transition-colors">
+                  <Globe className="text-blue-600 dark:text-cyan-400 w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-slate-900 dark:text-white font-semibold text-lg transition-colors">{t.arch_f3_title}</h4>
+                  <p className="text-slate-600 dark:text-slate-400 text-sm mt-1 transition-colors">{t.arch_f3_desc}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Responsive Dashboard Mockup */}
+          <div className="relative mt-12 lg:mt-0 w-full max-w-full overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-tr from-blue-200 to-cyan-100 dark:from-blue-600/20 dark:to-cyan-500/20 rounded-2xl blur-3xl transition-colors"></div>
+            <div className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden transition-colors w-full">
+              <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 transition-colors">
+                <div className="flex gap-1.5 sm:gap-2 shrink-0 w-10 sm:w-16">
+                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-400 dark:bg-red-500"></div>
+                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-yellow-400 dark:bg-yellow-500"></div>
+                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-green-400 dark:bg-green-500"></div>
+                </div>
+                <div className="bg-slate-200 dark:bg-slate-900 rounded text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 px-4 sm:px-12 md:px-24 py-1.5 transition-colors truncate flex-1 mx-2 sm:mx-4 text-center max-w-[200px] sm:max-w-xs">app.sparex.io</div>
+                <div className="w-10 sm:w-16 shrink-0"></div> {/* Spacer to keep URL centered */}
+              </div>
+              <div className="p-4 sm:p-6 w-full">
+                <div className="flex flex-col sm:flex-row sm:justify-between items-start sm:items-end gap-3 sm:gap-0 mb-6">
+                  <div>
+                    <h5 className="text-slate-900 dark:text-white font-medium mb-1 transition-colors text-sm sm:text-base">Global OEE Status</h5>
+                    <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white transition-colors flex items-baseline gap-2">
+                      87.4% 
+                      <span className="text-xs sm:text-sm text-green-600 dark:text-green-400 font-medium">↑ 2.1%</span>
+                    </div>
+                  </div>
+                  <div className="bg-slate-100 dark:bg-slate-800 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded text-[10px] sm:text-sm text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors font-medium">Line A - Active</div>
+                </div>
+                
+                <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+                  <div className="bg-slate-50 dark:bg-slate-800 p-2 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors flex flex-col justify-center">
+                    <div className="text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs mb-1.5 sm:mb-2 transition-colors truncate font-medium">Availability</div>
+                    <div className="h-1.5 sm:h-2 w-full bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden transition-colors">
+                      <div className="h-full bg-blue-500 w-[92%]"></div>
+                    </div>
+                    <div className="text-right text-slate-900 dark:text-white text-xs sm:text-sm mt-1.5 sm:mt-2 transition-colors font-bold">92.0%</div>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-slate-800 p-2 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors flex flex-col justify-center">
+                    <div className="text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs mb-1.5 sm:mb-2 transition-colors truncate font-medium">Performance</div>
+                    <div className="h-1.5 sm:h-2 w-full bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden transition-colors">
+                      <div className="h-full bg-cyan-500 dark:bg-cyan-400 w-[85%]"></div>
+                    </div>
+                    <div className="text-right text-slate-900 dark:text-white text-xs sm:text-sm mt-1.5 sm:mt-2 transition-colors font-bold">85.0%</div>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-slate-800 p-2 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors flex flex-col justify-center">
+                    <div className="text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs mb-1.5 sm:mb-2 transition-colors truncate font-medium">Quality</div>
+                    <div className="h-1.5 sm:h-2 w-full bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden transition-colors">
+                      <div className="h-full bg-green-500 w-[98%]"></div>
+                    </div>
+                    <div className="text-right text-slate-900 dark:text-white text-xs sm:text-sm mt-1.5 sm:mt-2 transition-colors font-bold">98.5%</div>
+                  </div>
+                </div>
+                
+                <div className="h-20 sm:h-32 w-full flex items-end gap-1 sm:gap-2">
+                {[40, 70, 45, 90, 65, 80, 55, 95, 75, 85, 60, 100].map((height, i) => (
+                  <div key={i} className="flex-1 bg-gradient-to-t from-blue-500 to-cyan-400 dark:from-blue-600 dark:to-cyan-400 rounded-t-sm transition-all duration-300 hover:opacity-100" style={{ height: `${height}%`, opacity: height > 80 ? 1 : 0.6 }}></div>
+                ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const InsightSection = () => {
+  const { t, lang } = useContext(AppContext);
+  const [selectedArticle, setSelectedArticle] = useState(null);
+
+  useEffect(() => {
+    if (selectedArticle) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => { document.body.style.overflow = 'unset'; }
+  }, [selectedArticle]);
+
+  const insights = [
+    { id: 1, cat: t.art_cat_1, title: t.art_title_1, content: t.art_content_1, date: "15 May 2026", image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" },
+    { id: 2, cat: t.art_cat_2, title: t.art_title_2, content: t.art_content_2, date: "10 May 2026", image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800&q=80" },
+    { id: 3, cat: t.art_cat_3, title: t.art_title_3, content: t.art_content_3, date: "05 May 2026", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" },
+    { id: 4, cat: t.art_cat_4, title: t.art_title_4, content: t.art_content_4, date: "28 Apr 2026", image: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=800&q=80" },
+    { id: 5, cat: t.art_cat_5, title: t.art_title_5, content: t.art_content_5, date: "22 Apr 2026", image: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=800&q=80" },
+    { id: 6, cat: t.art_cat_6, title: t.art_title_6, content: t.art_content_6, date: "18 Apr 2026", image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80" }
+  ];
+
+  return (
+    <div id="insight" className="py-24 bg-slate-50 dark:bg-slate-900/30 border-y border-slate-200 dark:border-white/5 transition-colors duration-300 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-blue-600 dark:text-blue-400 font-semibold tracking-wide uppercase text-sm mb-3 transition-colors">{t.insight_label}</h2>
+          <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6 transition-colors">{t.insight_title}</h3>
+          <p className="text-slate-600 dark:text-slate-400 text-lg transition-colors">
+            {t.insight_desc}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {insights.map((item) => (
+            <div 
+              key={item.id} 
+              onClick={() => setSelectedArticle(item)}
+              className="group flex flex-col bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 hover:-translate-y-1 hover:shadow-xl shadow-sm dark:shadow-none dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.3)] transition-all duration-300 relative overflow-hidden cursor-pointer"
+            >
+              <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-blue-500 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              
+              <div className="w-full h-40 mb-4 rounded-xl overflow-hidden relative">
+                 <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                 <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors"></div>
+              </div>
+
+              <div className="flex justify-between items-center mb-4">
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 transition-colors">
+                  {item.cat}
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <BookOpen className="w-3 h-3" /> {item.date}
+                </span>
+              </div>
+              <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-4 line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">
+                {item.title}
+              </h4>
+              <div className="mt-auto flex items-center text-sm font-medium text-blue-600 dark:text-cyan-400">
+                Read Article <ArrowRight className="w-4 h-4 ml-1 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Article Full Page Overlay */}
+      {selectedArticle && (
+        <div className="fixed inset-0 z-[100] bg-white dark:bg-slate-950 overflow-y-auto w-full h-full transition-all duration-300">
+          
+          {/* Simple Top Nav for Article */}
+          <div className="sticky top-0 z-10 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 h-16 flex items-center justify-between">
+             <button 
+               onClick={() => setSelectedArticle(null)} 
+               className="flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-400 font-medium transition-colors"
+             >
+               <ArrowLeft className="w-5 h-5" /> {lang === 'th' ? 'กลับสู่หน้าหลัก' : 'Back to Home'}
+             </button>
+             <div className="font-bold text-lg bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-300">
+               SpareX Insight
+             </div>
+          </div>
+          
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+            {/* Header */}
+            <div className="mb-10 text-center sm:text-left">
+              <div className="flex flex-wrap gap-3 items-center justify-center sm:justify-start mb-6 text-sm">
+                 <span className="font-semibold px-3 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-cyan-400 rounded-full">{selectedArticle.cat}</span>
+                 <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5"><BookOpen className="w-4 h-4"/> {selectedArticle.date}</span>
+              </div>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight mb-8">
+                 {selectedArticle.title}
+              </h1>
+            </div>
+
+            {/* Hero Image */}
+            <div className="w-full h-[300px] sm:h-[400px] md:h-[500px] rounded-3xl overflow-hidden shadow-2xl mb-12 relative">
+              <img src={selectedArticle.image} alt={selectedArticle.title} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/30 to-transparent"></div>
+            </div>
+
+            {/* Content */}
+            <div className="max-w-3xl mx-auto space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed text-lg sm:text-xl">
+               {selectedArticle.content.split('\n\n').map((paragraph, index) => (
+                 <p key={index} className="whitespace-pre-line">{paragraph}</p>
+               ))}
+            </div>
+
+            {/* Footer inside article */}
+            <div className="max-w-3xl mx-auto mt-16 pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-6">
+               <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-slate-800 flex items-center justify-center text-blue-600 dark:text-cyan-400 shrink-0">
+                    <Factory className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="text-base font-bold text-slate-900 dark:text-white">SpareX Editorial Team</p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">Industry Insights & Knowledge</p>
+                  </div>
+               </div>
+               <button 
+                 onClick={() => setSelectedArticle(null)}
+                 className="w-full sm:w-auto px-6 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 shrink-0"
+               >
+                 <ArrowLeft className="w-4 h-4" /> {lang === 'th' ? 'กลับไปอ่านบทความอื่น' : 'Read more articles'}
+               </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const AboutSection = () => {
+  const { t } = useContext(AppContext);
+
+  return (
+    <div id="about" className="py-24 bg-white dark:bg-slate-900/30 border-y border-slate-200 dark:border-white/5 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          
+          {/* Left: Story Text */}
+          <div>
+            <h2 className="text-blue-600 dark:text-blue-400 font-semibold tracking-wide uppercase text-sm mb-3 transition-colors">{t.about_story_label}</h2>
+            <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6 transition-colors leading-tight">{t.about_story_title}</h3>
+            
+            <div className="space-y-5 text-slate-600 dark:text-slate-400 text-lg leading-relaxed transition-colors">
+              <p>{t.about_story_p1}</p>
+              <p>{t.about_story_p2}</p>
+              <p dangerouslySetInnerHTML={{ __html: t.about_story_p3 }} className="text-slate-900 dark:text-slate-200 font-medium"></p>
+            </div>
+          </div>
+
+          {/* Right: Core Values & Image */}
+          <div className="relative">
+             <div className="absolute inset-0 bg-gradient-to-tr from-blue-200 to-cyan-100 dark:from-blue-600/10 dark:to-cyan-500/10 rounded-3xl blur-3xl transition-colors"></div>
+             
+             {/* Added Related Image */}
+             <div className="relative w-full h-48 sm:h-64 rounded-3xl overflow-hidden shadow-2xl mb-8 group z-10">
+               <img 
+                 src="https://i.postimg.cc/bwp5Wr0J/Capture.jpg" 
+                 alt="Smart Factory Engineering" 
+                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+               />
+               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent"></div>
+               <div className="absolute bottom-5 left-6 right-6 flex items-center gap-3">
+                 <div className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]"></div>
+                 <h4 className="text-white text-lg md:text-xl font-bold tracking-wide">Innovation & Data-Driven Engineering</h4>
+               </div>
+             </div>
+
+             <div className="relative flex flex-col gap-6 z-10">
+                {/* Scalable */}
+                <div className="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-6 rounded-2xl shadow-lg shadow-slate-200/50 dark:shadow-none hover:-translate-y-1 transition-transform">
+                  <div className="flex gap-4 items-start">
+                    <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-900 flex items-center justify-center shrink-0 border border-blue-100 dark:border-slate-800">
+                      <TrendingUp className="w-6 h-6 text-blue-600 dark:text-cyan-400" />
+                    </div>
+                    <div>
+                      <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{t.core_val_1}</h4>
+                      <p className="text-slate-600 dark:text-slate-400 text-sm">{t.core_val_1_desc}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Flexible */}
+                <div className="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-6 rounded-2xl shadow-lg shadow-slate-200/50 dark:shadow-none hover:-translate-y-1 transition-transform sm:ml-8">
+                  <div className="flex gap-4 items-start">
+                    <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-900 flex items-center justify-center shrink-0 border border-blue-100 dark:border-slate-800">
+                      <Settings2 className="w-6 h-6 text-blue-600 dark:text-cyan-400" />
+                    </div>
+                    <div>
+                      <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{t.core_val_2}</h4>
+                      <p className="text-slate-600 dark:text-slate-400 text-sm">{t.core_val_2_desc}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Data-Driven */}
+                <div className="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-6 rounded-2xl shadow-lg shadow-slate-200/50 dark:shadow-none hover:-translate-y-1 transition-transform sm:ml-16">
+                  <div className="flex gap-4 items-start">
+                    <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-900 flex items-center justify-center shrink-0 border border-blue-100 dark:border-slate-800">
+                      <Database className="w-6 h-6 text-blue-600 dark:text-cyan-400" />
+                    </div>
+                    <div>
+                      <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{t.core_val_3}</h4>
+                      <p className="text-slate-600 dark:text-slate-400 text-sm">{t.core_val_3_desc}</p>
+                    </div>
+                  </div>
+                </div>
+             </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ContactSection = () => {
+  const { t } = useContext(AppContext);
+
+  const contacts = [
+    {
+      name: "Nissara Chatham",
+      role: "Sales and Marketing Specialist",
+      email: "nissara@sparexth.com",
+      phone: "085-194-9422",
+      icon: <User className="w-6 h-6 text-blue-500" />
+    },
+    {
+      name: "Chanachol Thianhirankul",
+      role: "Project Sales Manager",
+      email: "chanachol.thianhirankul@sparexth.com",
+      phone: "093-526-9924",
+      icon: <User className="w-6 h-6 text-blue-500" />
+    },
+    {
+      name: "Technical Support",
+      role: "System & Platform Assistance",
+      email: "technical.support@sparexth.com",
+      phone: "-",
+      icon: <Headset className="w-6 h-6 text-cyan-500" />
+    }
+  ];
+
+  return (
+    <div id="contact" className="py-24 bg-slate-50/50 dark:bg-transparent border-t border-slate-200 dark:border-white/5 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-blue-600 dark:text-blue-400 font-semibold tracking-wide uppercase text-sm mb-3 transition-colors">{t.about_label}</h2>
+          <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6 transition-colors">{t.about_title}</h3>
+          <p className="text-slate-600 dark:text-slate-400 text-lg transition-colors">
+            {t.about_desc}
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6">
+          {contacts.map((contact, idx) => (
+            <div key={idx} className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-8 rounded-2xl shadow-sm hover:shadow-md dark:shadow-none transition-all duration-300">
+              <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-slate-800 flex items-center justify-center mb-6">
+                {contact.icon}
+              </div>
+              <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{contact.name}</h4>
+              <p className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-6">{contact.role}</p>
+              
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 text-slate-600 dark:text-slate-400 text-sm">
+                  <Mail className="w-4 h-4" />
+                  <a href={`mailto:${contact.email}`} className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors break-all">
+                    {contact.email}
+                  </a>
+                </div>
+                {contact.phone !== "-" && (
+                  <div className="flex items-center gap-3 text-slate-600 dark:text-slate-400 text-sm">
+                    <Phone className="w-4 h-4" />
+                    <a href={`tel:${contact.phone.replace(/-/g, '')}`} className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors">
+                      {contact.phone}
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CTASection = () => {
+  const { t, lang, setIsEmailModalOpen, setEmailSubject, setEmailBody } = useContext(AppContext);
+
+  const handleContactExperts = () => {
+    setEmailSubject(lang === 'th' ? 'ติดต่อผู้เชี่ยวชาญเพื่อขอคำปรึกษา' : 'Contact Experts for Consultation');
+    setEmailBody(lang === 'th' ? 'เรียน ทีมงาน SpareX,\n\nฉันมีความสนใจที่จะขอคำปรึกษาเกี่ยวกับการประยุกต์ใช้ Smart Factory ในโรงงานของฉัน...' : 'Dear SpareX Team,\n\nI am interested in consulting about applying Smart Factory solutions in my factory...');
+    setIsEmailModalOpen(true);
+  };
+
+  return (
+    <div className="py-24 relative overflow-hidden bg-slate-50 dark:bg-slate-900/20 transition-colors duration-300">
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent to-blue-100/50 dark:to-blue-900/20"></div>
+      <div className="max-w-4xl mx-auto px-4 relative z-10 text-center">
+        <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6 transition-colors">{t.cta_title}</h2>
+        <p className="text-xl text-slate-600 dark:text-slate-300 mb-10 transition-colors">
+          {t.cta_desc}
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <button onClick={handleContactExperts} className="px-8 py-4 bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 rounded-full font-bold text-lg transition-all shadow-lg hover:shadow-xl">
+            {t.cta_btn1}
+          </button>
+          <button className="px-8 py-4 bg-transparent border border-slate-900 text-slate-900 hover:bg-slate-100 dark:border-white dark:text-white dark:hover:bg-white/10 rounded-full font-bold text-lg transition-all">
+            {t.cta_btn2}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Footer = () => {
+  const { t } = useContext(AppContext);
+
+  return (
+    <footer className="bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 pt-16 pb-8 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+          <div className="col-span-1 md:col-span-1">
+            <div className="flex items-center gap-3 mb-4">
+              <img 
+                src="https://i.postimg.cc/5yCtkcGF/Spare-X-01.png" 
+                alt="SpareX Logo" 
+                className="w-30 h-30 object-contain"
+              />
+              <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-300 transition-colors">
+                
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed transition-colors">
+              {t.ft_desc}
+            </p>
+          </div>
+          
+          <div>
+            <h4 className="text-slate-900 dark:text-white font-semibold mb-4 transition-colors">{t.ft_sol}</h4>
+            <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+              <li><a href="#solutions" className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors">{t.sol_item_1}</a></li>
+              <li><a href="#solutions" className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors">{t.sol_item_2}</a></li>
+              <li><a href="#solutions" className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors">{t.sol_item_3}</a></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 className="text-slate-900 dark:text-white font-semibold mb-4 transition-colors">{t.ft_company}</h4>
+            <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+              <li><a href="#about" className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors">{t.ft_about}</a></li>
+              <li><a href="#insight" className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors">{t.nav_insight}</a></li>
+              <li><a href="#contact" className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors">{t.ft_contact}</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-slate-900 dark:text-white font-semibold mb-4 transition-colors">{t.ft_follow}</h4>
+            <div className="flex gap-4">
+              <a href="https://www.facebook.com/profile.php?id=61572253809614&locale=th_TH" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-slate-200 dark:bg-slate-800 rounded flex items-center justify-center hover:bg-blue-100 hover:text-blue-600 dark:hover:bg-blue-900/50 dark:hover:text-blue-400 cursor-pointer transition-colors text-slate-600 dark:text-slate-400" aria-label="Facebook">
+                <Facebook className="w-4 h-4" />
+              </a>
+              <a href="https://www.tiktok.com/@sparexth" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-slate-200 dark:bg-slate-800 rounded flex items-center justify-center hover:bg-slate-300 hover:text-slate-900 dark:hover:bg-slate-700 dark:hover:text-white cursor-pointer transition-colors text-slate-600 dark:text-slate-400" aria-label="TikTok">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 2.22-1.15 4.39-2.91 5.65-1.78 1.3-4.14 1.64-6.22 1.05-2.2-.6-3.95-2.3-4.57-4.48-.6-2.12-.13-4.52 1.25-6.22 1.34-1.66 3.44-2.52 5.56-2.39v4.06c-1.19-.1-2.43.3-3.17 1.25-.76.95-.88 2.31-.32 3.39.56 1.08 1.75 1.69 2.96 1.57 1.2-.11 2.21-1.02 2.45-2.2.09-.43.12-.88.1-1.33V.02z" />
+                </svg>
+              </a>
+              <a href="https://www.linkedin.com/company/111835196" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-slate-200 dark:bg-slate-800 rounded flex items-center justify-center hover:bg-blue-100 hover:text-blue-700 dark:hover:bg-blue-900/50 dark:hover:text-blue-500 cursor-pointer transition-colors text-slate-600 dark:text-slate-400" aria-label="LinkedIn">
+                <Linkedin className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+        
+        <div className="border-t border-slate-200 dark:border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 transition-colors">
+          <p className="text-slate-500 text-sm">
+            {t.ft_rights}
+          </p>
+          <div className="flex gap-6 text-sm text-slate-500">
+            <a href="#" className="hover:text-slate-900 dark:hover:text-white transition-colors">Privacy Policy</a>
+            <a href="#" className="hover:text-slate-900 dark:hover:text-white transition-colors">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+// Outlook-style Email Compose Modal
+const EmailComposeModal = () => {
+  const { isEmailModalOpen, setIsEmailModalOpen, emailSubject, setEmailSubject, emailBody, setEmailBody } = useContext(AppContext);
+  if (!isEmailModalOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center sm:justify-end sm:p-6 sm:pb-0 pointer-events-none">
+      {/* Backdrop for mobile, transparent for desktop to mimic floating window */}
+      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm sm:hidden pointer-events-auto" onClick={() => setIsEmailModalOpen(false)}></div>
+      
+      <div className="relative w-full h-[90vh] sm:h-[550px] sm:w-[550px] bg-white dark:bg-[#202020] sm:rounded-t-xl rounded-t-xl sm:rounded-b-none shadow-[0_0_40px_rgba(0,0,0,0.2)] dark:shadow-[0_0_40px_rgba(0,0,0,0.5)] flex flex-col border border-slate-200 dark:border-slate-700 overflow-hidden pointer-events-auto sm:mr-10 transition-all duration-300">
+         {/* Header */}
+         <div className="bg-[#f3f2f1] dark:bg-[#2d2d2d] px-3 py-2 flex justify-between items-center border-b border-slate-200 dark:border-slate-700 cursor-default">
+            <span className="font-semibold text-sm text-slate-800 dark:text-white ml-2">New Message</span>
+            <div className="flex items-center gap-1">
+               <button className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-600 rounded text-slate-500 dark:text-slate-300 transition-colors"><Minus className="w-4 h-4" /></button>
+               <button className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-600 rounded text-slate-500 dark:text-slate-300 transition-colors"><Maximize2 className="w-4 h-4" /></button>
+               <button onClick={() => setIsEmailModalOpen(false)} className="p-1.5 hover:bg-red-500 hover:text-white rounded text-slate-500 dark:text-slate-300 transition-colors"><X className="w-4 h-4" /></button>
+            </div>
+         </div>
+         
+         {/* Fields */}
+         <div className="flex flex-col bg-white dark:bg-[#202020]">
+            <div className="flex items-center px-4 py-2 border-b border-slate-100 dark:border-slate-800 text-sm">
+               <span className="text-slate-500 w-10">To</span>
+               <div className="flex items-center bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 px-2 py-0.5 rounded-md gap-1.5 cursor-default">
+                  <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold">NC</div>
+                  <span className="text-slate-800 dark:text-blue-100 font-medium text-xs">Nissara Chatham &lt;nissara@sparexth.com&gt;</span>
+                  <X className="w-3 h-3 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer ml-1" />
+               </div>
+            </div>
+            <div className="flex items-center px-4 py-2 border-b border-slate-100 dark:border-slate-800 text-sm">
+               <span className="text-slate-500 w-10">Cc</span>
+               <input type="text" className="flex-1 outline-none bg-transparent dark:text-white" />
+            </div>
+            <div className="flex items-center px-4 py-2 border-b border-slate-100 dark:border-slate-800 text-sm">
+               <input type="text" className="flex-1 outline-none bg-transparent font-medium dark:text-white placeholder:font-normal placeholder:text-slate-400" placeholder="Add a subject" value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} />
+            </div>
+         </div>
+         
+         {/* Text Area */}
+         <div className="flex-1 p-4 bg-white dark:bg-[#202020]">
+            <textarea className="w-full h-full outline-none bg-transparent resize-none dark:text-white text-sm" placeholder="Type your message here..." value={emailBody} onChange={(e) => setEmailBody(e.target.value)}></textarea>
+         </div>
+         
+         {/* Footer toolbar */}
+         <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-[#202020]">
+            <div className="flex items-center gap-2">
+               <button 
+                 onClick={() => { setIsEmailModalOpen(false); }}
+                 className="bg-[#0f6cbd] hover:bg-[#005a9e] text-white px-5 py-1.5 rounded shadow-sm text-sm font-semibold flex items-center gap-2 transition-colors"
+               >
+                 Send <Send className="w-3.5 h-3.5" />
+               </button>
+               <button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-500 dark:text-slate-400 transition-colors">
+                 <Paperclip className="w-4 h-4" />
+               </button>
+            </div>
+         </div>
+      </div>
+    </div>
+  );
+};
+
+// Main App Component encapsulating UI
+const MainApp = () => {
+  return (
+    <div className="min-h-screen bg-white dark:bg-slate-950 selection:bg-blue-500/30 dark:selection:bg-cyan-500/30 transition-colors duration-300">
+      <Navbar />
+      <main>
+        <Hero />
+        <BrandsSection />
+        <SolutionsSection />
+        <IndustrySection />
+        <ArchitectureSection />
+        <InsightSection />
+        <AboutSection />
+        <ContactSection />
+        <CTASection />
+      </main>
+      <Footer />
+      <EmailComposeModal />
+    </div>
+  );
+};
+
+// Root Component handling Context and State
+export default function App() {
+  const [theme, setTheme] = useState('dark');
+  const [lang, setLang] = useState('th');
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailBody, setEmailBody] = useState('');
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
+
+  const toggleLang = () => {
+    setLang(prev => prev === 'th' ? 'en' : 'th');
+  };
+
+  const contextValue = {
+    theme,
+    toggleTheme,
+    lang,
+    toggleLang,
+    t: translations[lang],
+    isEmailModalOpen,
+    setIsEmailModalOpen,
+    emailSubject,
+    setEmailSubject,
+    emailBody,
+    setEmailBody
+  };
+
+  return (
+    <AppContext.Provider value={contextValue}>
+      <style>
+        {`
+          @import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap');
+        `}
+      </style>
+      <div className={theme === 'dark' ? 'dark' : ''} style={{ fontFamily: "'Anuphan', sans-serif" }}>
+        <MainApp />
+      </div>
+    </AppContext.Provider>
+  );
+}
